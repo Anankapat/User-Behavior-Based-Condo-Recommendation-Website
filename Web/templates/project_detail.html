@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<!-- Template: project_detail.html | จัดโครงให้อ่านง่ายขึ้น (ไม่เปลี่ยน logic เดิม) -->
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ project.name }} - รายละเอียดโครงการ</title>
+
+  <!-- CSS Libraries -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- JS Library ที่ต้องใช้ตั้งแต่ต้น (Leaflet) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    body { font-family:'Prompt',sans-serif; background:#f6f7fb; }
+
+    .navbar {
+      background:#fff;
+      box-shadow:0 2px 4px rgba(0,0,0,.1);
+    }
+    .navbar .nav-link {
+      color:#333;
+      font-weight:500;
+      text-align:center;
+      line-height:1.1;
+    }
+
+    .wrap {
+      max-width:1120px;
+      margin:22px auto 70px;
+    }
+
+    .hero {
+      border-radius:18px;
+      overflow:hidden;
+      box-shadow:0 10px 26px rgba(0,0,0,.10);
+      background:#fff;
+    }
+    .hero-media {
+      height:250px;
+      position:relative;
+    }
+    .hero-img {
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+      background:#eee;
+    }
+    .hero-overlay {
+      position:absolute;
+      inset:0;
+      background:linear-gradient(0deg, rgba(0,0,0,.30), rgba(0,0,0,0));
+    }
+    .hero-title {
+      position:absolute;
+      left:18px;
+      bottom:14px;
+      color:#fff;
+      text-shadow:0 2px 10px rgba(0,0,0,.55);
+      z-index:2;
+    }
+    .hero-title h1 {
+      font-size:1.65rem;
+      margin:0;
+      font-weight:500;
+    }
+    .subrow {
+      margin-top:8px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .pill {
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(255,255,255,.18);
+      border:1px solid rgba(255,255,255,.35);
+      font-size:.9rem;
+      white-space:nowrap;
+    }
+
+    .cardx {
+      border:0;
+      border-radius:16px;
+      box-shadow:0 10px 22px rgba(0,0,0,.06);
+      background:#fff;
+    }
+
+    .label {
+      font-weight:500;
+      color:#2b2b2b;
+      margin-bottom:10px;
+    }
+
+    .muted { color:#6c757d; }
+
+    .badge-soft {
+      background:#f2f4ff;
+      border:1px solid rgba(13,110,253,.18);
+      color:#1f3b86;
+      border-radius:999px;
+      padding:7px 10px;
+      font-weight:400;
+      margin:6px 6px 0 0;
+      display:inline-block;
+      font-size:.9rem;
+    }
+
+    #map {
+      width:100%;
+      height:320px;
+      border-radius:14px;
+      overflow:hidden;
+    }
+
+    .nav-pills .nav-link {
+      border-radius:999px;
+      padding:.45rem .9rem;
+      font-weight:500;
+    }
+
+    .table thead th {
+      color:#6c757d;
+      font-weight:500;
+      border-top:0;
+    }
+
+    .price { font-weight:600; }
+    .mini  { font-size:.85rem; color:#6c757d; }
+    .btn-round { border-radius:999px; }
+
+    .info-grid {
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+    }
+    .kv {
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      padding:10px 0;
+      border-bottom:1px dashed rgba(0,0,0,.10);
+    }
+    .kv:last-child { border-bottom:0; }
+    .k { color:#6c757d; }
+    .v {
+      font-weight:500;
+      color:#1e1e1e;
+      text-align:right;
+    }
+
+    .rating-head {
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .star-rating {
+      display:inline-flex;
+      flex-direction:row-reverse;
+      font-size:2rem;
+      line-height:1;
+      user-select:none;
+    }
+    .star-rating input { display:none; }
+    .star-rating label {
+      color:#d1d5db;
+      cursor:pointer;
+      padding:0 .12rem;
+      transition:transform .08s ease;
+    }
+    .star-rating label:hover { transform:translateY(-1px); }
+    .star-rating label:hover,
+    .star-rating label:hover ~ label { color:#fbbf24; }
+    .star-rating input:checked ~ label { color:#f59e0b; }
+
+    .toast-like {
+      display:none;
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:12px;
+      background:#ecfdf5;
+      border:1px solid rgba(16,185,129,.25);
+      color:#065f46;
+      font-size:.9rem;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ========================================================= -->
+<!-- 1) LOGOUT MODAL                                            -->
+<!-- ========================================================= -->
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:18px; overflow:hidden;">
+      <div class="modal-header" style="border-bottom:1px solid #e5e7eb;">
+        <h5 class="modal-title" id="logoutModalLabel" style="font-weight:600;">
+          ยืนยันการออกจากระบบ
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body" style="color:#374151;">
+        ต้องการออกจากระบบใช่ไหม?
+      </div>
+
+      <div class="modal-footer" style="border-top:1px solid #e5e7eb;">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius:14px;">
+          ยกเลิก
+        </button>
+        <a href="{{ url_for('logout') }}" class="btn btn-success"
+           style="border:none;border-radius:14px;background:#118C4F;">
+          ออกจากระบบ
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- 2) NAVBAR                                                  -->
+<!-- ========================================================= -->
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container d-flex justify-content-between align-items-center">
+
+    <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('home') }}">
+      <img src="{{ url_for('static', filename='image/Logo.png') }}" alt="Logo" style="height:60px;">
+      <span class="fs-4 text-primary ms-2"></span>
+    </a>
+
+    <ul class="navbar-nav d-flex flex-row gap-4">
+      <li class="nav-item">
+        <a class="nav-link" href="{{ url_for('home') }}">🏠<br>หน้าเเรก</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-center" href="{{ url_for('listings_page') }}">📣<br>ประกาศ</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-center" href="{{ url_for('recommend_page') }}">✨<br>Recommend</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-center" href="{{ url_for('wishlist_page') }}">💖<br>Wishlist</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-center" href="{{ url_for('my_listings') }}">📂<br>รายการของฉัน</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="{{ url_for('profile') }}">👤<br>โปรไฟล์</a>
+      </li>
+    </ul>
+
+    <div class="d-flex align-items-center gap-3">
+      <span class="fw-semibold">{{ session.get('user_name','') }}</span>
+      <a href="#" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#logoutModal">
+        ออกจากระบบ
+      </a>
+    </div>
+  </div>
+</nav>
+
+
+<!-- ========================================================= -->
+<!-- 3) MAIN CONTENT                                            -->
+<!-- ========================================================= -->
+<div class="wrap">
+
+  <!-- ======================================================= -->
+  <!-- 3.1 HERO / COVER                                        -->
+  <!-- ======================================================= -->
+  <div class="hero mb-4">
+    {% set default_cover = url_for('static', filename='image/no-image.jpg') %}
+    {% if project.cover_image_path %}
+      {% set cover_url = url_for('static', filename=project.cover_image_path) %}
+    {% else %}
+      {% set cover_url = default_cover %}
+    {% endif %}
+
+    <div class="hero-media">
+      <img class="hero-img"
+           src="{{ cover_url }}"
+           alt="cover"
+           onerror="this.onerror=null;this.src='{{ default_cover }}';" />
+
+      <div class="hero-overlay"></div>
+
+      <div class="hero-title">
+        <h1>{{ project.name }}</h1>
+        <div class="subrow">
+          <span class="pill">📍 {{ project.district }}</span>
+
+          {% if distance_km is not none %}
+            <span class="pill" id="distPill">📏 ระยะทางจากคุณ ~ {{ distance_km }} กม.</span>
+          {% else %}
+            <span class="pill" id="distPill">📏 ระยะทาง: -</span>
+          {% endif %}
+
+          {% if project.common_sqm %}
+            <span class="pill">💸 ค่าส่วนกลาง ~ {{ "%.2f"|format(project.common_sqm) }} บาท/ตร.ม.</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="p-3 p-md-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div class="muted">รหัสโครงการ: <b>{{ project.project_id }}</b></div>
+
+      <div class="d-flex gap-2 flex-wrap">
+        <a class="btn btn-light btn-round" href="{{ url_for('home') }}">← กลับ</a>
+       
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ======================================================= -->
+  <!-- 3.2 CONTENT GRID                                         -->
+  <!-- ======================================================= -->
+  <div class="row g-4">
+
+    <!-- ================= LEFT COLUMN ================= -->
+    <div class="col-lg-7">
+
+      <!-- 3.2.1 Rating -->
+      <div class="cardx p-3 p-md-4 mb-4">
+        <div class="rating-head">
+          <div>
+            <div class="label mb-1">ให้คะแนนโครงการ</div>
+            <div class="mini">
+              คะแนนเฉลี่ย: <b id="avgRatingText">{% if avg_rating is not none %}{{ avg_rating }}{% else %}-{% endif %}</b>
+              • รีวิวทั้งหมด <b id="ratingCountText">{{ rating_count or 0 }}</b>
+            </div>
+            <div class="mini" id="myRatingText">
+              {% if my_rating is not none %}คุณให้ <b>{{ my_rating }}</b> ดาว{% else %}ยังไม่ได้ให้คะแนน{% endif %}
+            </div>
+          </div>
+
+          <div class="star-rating" id="starRating">
+            {% for i in range(5,0,-1) %}
+              <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" {% if my_rating == i %}checked{% endif %}>
+              <label for="star{{ i }}" title="{{ i }} ดาว">★</label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="toast-like" id="ratingToast">บันทึกคะแนนเรียบร้อย ✅</div>
+      </div>
+
+      <!-- 3.2.2 Room types -->
+      <div class="cardx p-3 p-md-4 mb-4">
+        <div class="label">ประเภทห้องนอน (ของโครงการ)</div>
+        {% if project.room_type_list and project.room_type_list|length > 0 %}
+          {% for t in project.room_type_list %}
+            <span class="badge-soft">🛏️ {{ t }}</span>
+          {% endfor %}
+        {% else %}
+          <div class="muted">-</div>
+        {% endif %}
+      </div>
+
+      <!-- 3.2.3 Facilities -->
+      <div class="cardx p-3 p-md-4 mb-4">
+        <div class="label">สิ่งอำนวยความสะดวก</div>
+        {% if project.facilities_list and project.facilities_list|length > 0 %}
+          {% for f in project.facilities_list %}
+            <span class="badge-soft">✨ {{ f }}</span>
+          {% endfor %}
+        {% else %}
+          <div class="muted">-</div>
+        {% endif %}
+      </div>
+
+      <!-- 3.2.4 Nearby -->
+      <div class="cardx p-3 p-md-4 mb-4">
+        <div class="label">จุดใกล้เคียง</div>
+        {% if project.location_list and project.location_list|length > 0 %}
+          {% for l in project.location_list %}
+            <span class="badge-soft">🚆 {{ l }}</span>
+          {% endfor %}
+        {% else %}
+          <div class="muted">-</div>
+        {% endif %}
+      </div>
+
+      <!-- 3.2.5 Listings in this project -->
+      <div class="cardx p-3 p-md-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+          <div class="label mb-0">ประกาศขาย/เช่า ของโครงการนี้</div>
+
+          <ul class="nav nav-pills" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabSale" type="button" role="tab">
+                ขาย ({{ sale_list|length }})
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabRent" type="button" role="tab">
+                เช่า ({{ rent_list|length }})
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        {% macro status_badge(st) -%}
+          {% set s = (st or 'approved') %}
+          {% if s == 'approved' %}
+            <span class="badge text-bg-success">อนุมัติแล้ว</span>
+          {% elif s == 'pending' %}
+            <span class="badge text-bg-warning text-dark">รออนุมัติ</span>
+          {% elif s == 'rejected' %}
+            <span class="badge text-bg-danger">ไม่อนุมัติ</span>
+          {% else %}
+            <span class="badge text-bg-secondary">{{ s }}</span>
+          {% endif %}
+        {%- endmacro %}
+
+        <div class="tab-content mt-3">
+
+          <!-- Sale tab -->
+          <div class="tab-pane fade show active" id="tabSale" role="tabpanel">
+            {% if sale_list|length == 0 %}
+              <div class="muted">ยังไม่มีประกาศ “ขาย”</div>
+            {% else %}
+              <div class="table-responsive">
+                <table class="table align-middle">
+                  <thead>
+                    <tr>
+                      <th>รายละเอียด</th>
+                      <th class="text-nowrap">ห้อง</th>
+                      <th class="text-nowrap">ขนาด</th>
+                      <th class="text-nowrap">ราคา</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for x in sale_list %}
+                      <tr>
+                        <td>
+                          <div class="fw-semibold">ประกาศ</div>
+                          <div class="mini">ประเภทห้อง: {{ x.room_type or '-' }}</div>
+                          {% if x.description %}<div class="mini">{{ x.description }}</div>{% endif %}
+                        </td>
+                        <td class="text-nowrap">🛏️ {{ x.bedrooms if x.bedrooms is not none else '-' }} / 🛁 {{ x.bathroom if x.bathroom is not none else '-' }}</td>
+                        <td class="text-nowrap">{{ x.size_sqm if x.size_sqm is not none else '-' }} ตร.ม.</td>
+                        <td class="text-nowrap price">฿ {{ "{:,.0f}".format(x.price) }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- Rent tab -->
+          <div class="tab-pane fade" id="tabRent" role="tabpanel">
+            {% if rent_list|length == 0 %}
+              <div class="muted">ยังไม่มีประกาศ “เช่า”</div>
+            {% else %}
+              <div class="table-responsive">
+                <table class="table align-middle">
+                  <thead>
+                    <tr>
+                      <th>รายละเอียด</th>
+                      <th class="text-nowrap">ห้อง</th>
+                      <th class="text-nowrap">ขนาด</th>
+                      <th class="text-nowrap">ราคา/เดือน</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for x in rent_list %}
+                      <tr>
+                        <td>
+                          <div class="fw-semibold">ประกาศ</div>
+                          <div class="mini">ประเภทห้อง: {{ x.room_type or '-' }}</div>
+                          {% if x.description %}<div class="mini">{{ x.description }}</div>{% endif %}
+                        </td>
+                        <td class="text-nowrap">🛏️ {{ x.bedrooms if x.bedrooms is not none else '-' }} / 🛁 {{ x.bathroom if x.bathroom is not none else '-' }}</td>
+                        <td class="text-nowrap">{{ x.size_sqm if x.size_sqm is not none else '-' }} ตร.ม.</td>
+                        <td class="text-nowrap price">฿ {{ "{:,.0f}".format(x.price) }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ================= RIGHT COLUMN ================= -->
+    <div class="col-lg-5">
+
+      <!-- 3.2.6 Map -->
+      <div class="cardx p-3 p-md-4 mb-4">
+        <div class="label">แผนที่</div>
+        {% if project.p_lat and project.p_lng %}
+          <div id="map"></div>
+          <div class="muted mt-2">พิกัด: {{ project.p_lat }}, {{ project.p_lng }}</div>
+        {% else %}
+          <div class="muted">ยังไม่มีพิกัดสำหรับโครงการนี้</div>
+        {% endif %}
+      </div>
+
+      <!-- 3.2.7 Project info -->
+      <div class="cardx p-3 p-md-4">
+        <div class="label">ข้อมูลโครงการ</div>
+        <div class="info-grid">
+          <div class="kv"><div class="k">ชื่อโครงการ</div><div class="v">{{ project.name }}</div></div>
+          <div class="kv"><div class="k">เขต</div><div class="v">{{ project.district }}</div></div>
+          <div class="kv">
+            <div class="k">ค่าส่วนกลาง (โดยประมาณ)</div>
+            <div class="v">{% if project.common_sqm %}{{ "%.2f"|format(project.common_sqm) }} บาท/ตร.ม.{% else %}-{% endif %}</div>
+          </div>
+          <div class="kv"><div class="k">วันที่เพิ่มโครงการ</div><div class="v">{{ project.created_at or '-' }}</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- JS Library -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // =========================================================
+  // PROJECT DETAIL PAGE JS
+  // - Leaflet map
+  // - GPS distance from current position
+  // - Rating submit
+  // =========================================================
+
+  // =============================
+  // 1) MAP
+  // =============================
+  
+    // สร้างเเผนที่ ปักหมุดตาม lat lng ที่ดึงมาจาก project
+  {% if project.p_lat and project.p_lng %}
+    const lat = Number("{{ project.p_lat }}");
+    const lng = Number("{{ project.p_lng }}");
+
+    const map = L.map('map').setView([lat, lng], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+    L.marker([lat, lng]).addTo(map).bindPopup(`{{ project.name|e }}`).openPopup();
+  {% endif %}
+
+
+
+
+  // =============================
+  // 4) RATING
+  // =============================
+  const starBox   = document.getElementById("starRating");
+  const toast     = document.getElementById("ratingToast");
+  const myText    = document.getElementById("myRatingText");
+  const avgText   = document.getElementById("avgRatingText");
+  const countText = document.getElementById("ratingCountText");
+
+  function showToast(){
+    toast.style.display = "block";
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => {
+      toast.style.display = "none";
+    }, 1800);
+  }
+
+  async function postRating(value){
+    const res = await fetch(`/api/projects/{{ project.project_id }}/rating`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ rating: value })
+    });
+    return await res.json();
+  }
+
+  if(starBox){
+    starBox.addEventListener("change", async (e) => {
+      const v = Number(e.target.value);
+      if(!v) return;
+
+      const inputs = starBox.querySelectorAll("input");
+      inputs.forEach(i => i.disabled = true);
+
+      try{
+        const data = await postRating(v);
+        if(data.ok){
+          myText.innerHTML = `คุณให้ <b>${data.my_rating}</b> ดาว`;
+          avgText.textContent = (data.avg_rating ?? "-");
+          countText.textContent = (data.rating_count ?? "0");
+          showToast();
+        }else{
+          alert(data.error || "บันทึกคะแนนไม่สำเร็จ");
+        }
+      }catch(err){
+        console.error(err);
+        alert("เกิดข้อผิดพลาดในการบันทึกคะแนน");
+      }finally{
+        inputs.forEach(i => i.disabled = false);
+      }
+    });
+  }
+</script>
+
+</body>
+</html>

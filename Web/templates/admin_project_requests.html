@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<!-- Template: admin_project_requests.html | formatted for readability (no behavior changes) -->
+
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin - คำขอเสนอโครงการ</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500&display=swap" rel="stylesheet">
+
+
+  <!-- ================================================== -->
+  <!-- Page Styles -->
+  <!-- ================================================== -->
+
+  <style>
+    body{ font-family:'Prompt',sans-serif; background:#f6f7fb; }
+    .wrap{ max-width:1100px; margin:26px auto; padding: 0 12px; }
+    .cardx{
+      background:#fff;
+      border-radius:18px;
+      box-shadow:0 10px 30px rgba(0,0,0,.06);
+      border:1px solid rgba(0,0,0,.06);
+    }
+    .badge-soft{
+      background:#eefaf3;
+      border:1px solid rgba(25,135,84,.18);
+      color:#146c43;
+      font-weight:500;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+    }
+    .muted{ color:#6c757d; }
+    .table thead th{ background:#f8fafc; }
+    .pill{
+      border:1px solid rgba(0,0,0,.08);
+      background:#fff;
+      border-radius:999px;
+      padding:8px 12px;
+    }
+
+    .pager-wrap{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      margin-top:14px;
+      padding-top:10px;
+      border-top:1px solid rgba(0,0,0,.06);
+    }
+    .pager-info{
+      font-size:12px;
+      color:#6c757d;
+    }
+
+    .pagination{ gap:8px; }
+
+    .pagination .page-item .page-link{
+      border:1px solid rgba(0,0,0,.08);
+      background:#fff;
+      color:#111827;
+      border-radius:999px !important;
+      padding:10px 14px;
+      min-width:44px;
+      text-align:center;
+      box-shadow:0 6px 16px rgba(0,0,0,.05);
+      transition:all .15s ease;
+    }
+    .pagination .page-item .page-link:hover{
+      transform:translateY(-1px);
+      background:#f8fafc;
+      border-color:rgba(0,0,0,.12);
+    }
+    .pagination .page-item.active .page-link{
+      background:#198754;
+      border-color:#198754;
+      color:#fff;
+      box-shadow:0 10px 24px rgba(25,135,84,.22);
+      font-weight:600;
+    }
+    .pagination .page-item.disabled .page-link{
+      background:#f3f4f6;
+      color:#9ca3af;
+      border-color:rgba(0,0,0,.05);
+      box-shadow:none;
+      transform:none;
+    }
+    .pagination .page-item.disabled span.page-link{
+      background:transparent;
+      border:none;
+      box-shadow:none;
+      min-width:auto;
+      padding:10px 6px;
+      color:#9ca3af;
+    }
+
+    .perpage-select{
+      max-width:180px;
+      border-radius:999px;
+      border:1px solid rgba(0,0,0,.10);
+      background:#fff;
+      box-shadow:0 6px 16px rgba(0,0,0,.05);
+    }
+    .perpage-select:focus{
+      border-color:rgba(25,135,84,.35);
+      box-shadow:0 0 0 4px rgba(25,135,84,.12);
+    }
+
+    .thumb{
+      width:88px;
+      height:64px;
+      object-fit:cover;
+      border-radius:12px;
+      border:1px solid rgba(0,0,0,.08);
+      background:#f8fafc;
+      display:block;
+    }
+
+    .project-cell{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+    }
+
+    .project-meta{
+      min-width:0;
+    }
+
+    .project-name{
+      font-weight:600;
+      line-height:1.35;
+      word-break:break-word;
+    }
+
+    .nowrap{ white-space:nowrap; }
+  </style>
+</head>
+<body>
+
+<!-- ================================================== -->
+<!-- Main Content -->
+<!-- ================================================== -->
+
+<div class="wrap">
+
+  <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+    <div>
+      <h4 class="mb-0"><i class="bi bi-building-add text-success me-1"></i> คำขอเสนอโครงการ</h4>
+      <div class="muted small">จัดการ “คำขอเสนอโครงการรออนุมัติ” และดูรายการล่าสุด</div>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> กลับ Dashboard
+      </a>
+      <a href="{{ url_for('home') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-house-door me-1"></i> กลับหน้า Home
+      </a>
+      <a href="{{ url_for('admin_logout') }}" class="btn btn-outline-danger">
+        <i class="bi bi-box-arrow-right me-1"></i> ออกจากระบบ
+      </a>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% set noimg = url_for('static', filename='image/no-image.jpg') %}
+
+  <!-- สรุป -->
+  <div class="d-flex flex-wrap gap-2 mb-3">
+    <div class="pill">
+      <div class="small muted">รออนุมัติ</div>
+      <div class="fw-semibold">{{ total_pending }}</div>
+    </div>
+    <div class="pill">
+      <div class="small muted">รายการล่าสุด</div>
+      <div class="fw-semibold">{{ total_recent }}</div>
+    </div>
+  </div>
+
+  <!-- Pending -->
+  <div class="cardx p-3 mb-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+      <div class="fw-semibold">
+        <i class="bi bi-hourglass-split text-warning me-1"></i> คำขอเสนอโครงการรออนุมัติ
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <span class="badge-soft">คลิก “ดูรายละเอียด” เพื่ออนุมัติ/ปฏิเสธ</span>
+
+        <form method="GET" action="{{ url_for('admin_project_requests') }}" class="d-flex align-items-center gap-2">
+          <input type="hidden" name="page" value="{{ page }}">
+          <input type="hidden" name="per_page" value="{{ per_page }}">
+          <input type="hidden" name="p_page" value="1">
+
+          <select name="p_per_page" class="form-select form-select-sm perpage-select" onchange="this.form.submit()">
+            {% set ppp = p_per_page if p_per_page is defined else 50 %}
+            <option value="50"  {% if ppp == 50 %}selected{% endif %}>Pending 50</option>
+            <option value="100" {% if ppp == 100 %}selected{% endif %}>Pending 100</option>
+            <option value="150" {% if ppp == 150 %}selected{% endif %}>Pending 150</option>
+            <option value="200" {% if ppp == 200 %}selected{% endif %}>Pending 200</option>
+          </select>
+        </form>
+      </div>
+    </div>
+
+    {% if pending_requests and pending_requests|length > 0 %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th style="width:100px;">ID</th>
+              <th>โครงการ</th>
+              <th style="width:160px;">ผู้ส่งคำขอ</th>
+              <th style="width:140px;">เขต</th>
+              <th style="width:160px;">ประเภทห้อง</th>
+              <th style="width:170px;">สร้างเมื่อ</th>
+              <th style="width:140px;"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in pending_requests %}
+              <tr>
+                <td class="fw-semibold nowrap">#{{ r.request_id }}</td>
+
+                <td>
+                  <div class="project-cell">
+                    <img
+                      class="thumb"
+                      src="{% if r.cover_image_path %}{{ url_for('static', filename=r.cover_image_path) }}{% else %}{{ noimg }}{% endif %}"
+                      alt="project cover"
+                      onerror="this.onerror=null;this.src='{{ noimg }}';"
+                    >
+                    <div class="project-meta">
+                      <div class="project-name">{{ r.name }}</div>
+                      <div class="small muted">request_id: {{ r.request_id }}</div>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="fw-semibold">{{ r.username or '-' }}</div>
+                  <div class="small muted">user_id: {{ r.user_id }}</div>
+                </td>
+
+                <td>{{ r.district or '-' }}</td>
+
+                <td>
+                  {% if r.room_type %}
+                    <span class="badge text-bg-light border">{{ r.room_type }}</span>
+                  {% else %}
+                    <span class="muted">-</span>
+                  {% endif %}
+                </td>
+
+                <td class="small muted">{{ r.created_at }}</td>
+
+                <td class="text-end">
+                  <a class="btn btn-sm btn-outline-dark"
+                     href="{{ url_for('admin_project_request_detail', request_id=r.request_id) }}">
+                    ดูรายละเอียด <i class="bi bi-arrow-right-short"></i>
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if total_pending_pages > 1 %}
+        <div class="pager-wrap">
+          <div class="pager-info">
+            Pending หน้า {{ p_page }} / {{ total_pending_pages }} • รวม {{ total_pending }} รายการ
+          </div>
+
+
+          <!-- ================================================== -->
+          <!-- Navbar -->
+          <!-- ================================================== -->
+
+          <nav aria-label="pending pagination">
+            <ul class="pagination mb-0">
+              <li class="page-item {% if p_page <= 1 %}disabled{% endif %}">
+                <a class="page-link"
+                   href="{{ url_for('admin_project_requests', p_page=p_page-1, p_per_page=p_per_page, page=page, per_page=per_page) }}">
+                  <i class="bi bi-chevron-left"></i>
+                </a>
+              </li>
+
+              {% set p_start = p_page - 2 %}
+              {% set p_end = p_page + 2 %}
+              {% if p_start < 1 %}{% set p_start = 1 %}{% endif %}
+              {% if p_end > total_pending_pages %}{% set p_end = total_pending_pages %}{% endif %}
+
+              {% if p_start > 1 %}
+                <li class="page-item">
+                  <a class="page-link"
+                     href="{{ url_for('admin_project_requests', p_page=1, p_per_page=p_per_page, page=page, per_page=per_page) }}">1</a>
+                </li>
+                {% if p_start > 2 %}
+                  <li class="page-item disabled"><span class="page-link">…</span></li>
+                {% endif %}
+              {% endif %}
+
+              {% for p in range(p_start, p_end+1) %}
+                <li class="page-item {% if p == p_page %}active{% endif %}">
+                  <a class="page-link"
+                     href="{{ url_for('admin_project_requests', p_page=p, p_per_page=p_per_page, page=page, per_page=per_page) }}">{{ p }}</a>
+                </li>
+              {% endfor %}
+
+              {% if p_end < total_pending_pages %}
+                {% if p_end < total_pending_pages - 1 %}
+                  <li class="page-item disabled"><span class="page-link">…</span></li>
+                {% endif %}
+                <li class="page-item">
+                  <a class="page-link"
+                     href="{{ url_for('admin_project_requests', p_page=total_pending_pages, p_per_page=p_per_page, page=page, per_page=per_page) }}">{{ total_pending_pages }}</a>
+                </li>
+              {% endif %}
+
+              <li class="page-item {% if p_page >= total_pending_pages %}disabled{% endif %}">
+                <a class="page-link"
+                   href="{{ url_for('admin_project_requests', p_page=p_page+1, p_per_page=p_per_page, page=page, per_page=per_page) }}">
+                  <i class="bi bi-chevron-right"></i>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="text-center py-4 muted">
+        ไม่มีคำขอเสนอโครงการ 
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Recent -->
+  <div class="cardx p-3">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+      <div class="fw-semibold">
+        <i class="bi bi-clock-history text-secondary me-1"></i> คำขอล่าสุด 
+      </div>
+
+      <form method="GET" action="{{ url_for('admin_project_requests') }}" class="d-flex align-items-center gap-2">
+        <input type="hidden" name="p_page" value="{{ p_page }}">
+        <input type="hidden" name="p_per_page" value="{{ p_per_page }}">
+        <input type="hidden" name="page" value="1">
+
+        <select name="per_page" class="form-select form-select-sm perpage-select" onchange="this.form.submit()">
+          {% set pp = per_page if per_page is defined else 50 %}
+          <option value="50"  {% if pp == 50 %}selected{% endif %}>Recent 50</option>
+          <option value="100" {% if pp == 100 %}selected{% endif %}>Recent 100</option>
+          <option value="150" {% if pp == 150 %}selected{% endif %}>Recent 150</option>
+          <option value="200" {% if pp == 200 %}selected{% endif %}>Recent 200</option>
+        </select>
+      </form>
+    </div>
+
+    {% if recent_requests and recent_requests|length > 0 %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th style="width:100px;">ID</th>
+              <th>โครงการ</th>
+              <th style="width:160px;">ผู้ส่ง</th>
+              <th style="width:140px;">เขต</th>
+              <th style="width:140px;">สถานะ</th>
+              <th style="width:170px;">สร้างเมื่อ</th>
+              <th style="width:140px;"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in recent_requests %}
+              <tr>
+                <td class="fw-semibold nowrap">#{{ r.request_id }}</td>
+
+                <td>
+                  <div class="project-cell">
+                    <img
+                      class="thumb"
+                      src="{% if r.cover_image_path %}{{ url_for('static', filename=r.cover_image_path) }}{% else %}{{ noimg }}{% endif %}"
+                      alt="project cover"
+                      onerror="this.onerror=null;this.src='{{ noimg }}';"
+                    >
+                    <div class="project-meta">
+                      <div class="project-name">{{ r.name }}</div>
+                      <div class="small muted">{{ r.room_type or '-' }}</div>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <div class="fw-semibold">{{ r.username or '-' }}</div>
+                  <div class="small muted">user_id: {{ r.user_id }}</div>
+                </td>
+
+                <td>{{ r.district or '-' }}</td>
+
+                <td>
+                  {% if r.status == 'approved' %}
+                    <span class="badge text-bg-success">approved</span>
+                  {% elif r.status == 'rejected' %}
+                    <span class="badge text-bg-danger">rejected</span>
+                  {% else %}
+                    <span class="badge text-bg-warning">pending</span>
+                  {% endif %}
+                </td>
+
+                <td class="small muted">{{ r.created_at }}</td>
+
+                <td class="text-end">
+                  <a class="btn btn-sm btn-outline-dark"
+                     href="{{ url_for('admin_project_request_detail', request_id=r.request_id) }}">
+                    เปิด <i class="bi bi-box-arrow-up-right ms-1"></i>
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if total_pages > 1 %}
+        <div class="pager-wrap">
+          <div class="pager-info">
+            Recent หน้า {{ page }} / {{ total_pages }} • รวม {{ total_recent }} รายการ
+          </div>
+
+          <nav aria-label="recent pagination">
+            <ul class="pagination mb-0">
+              <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                <a class="page-link"
+                   href="{{ url_for('admin_project_requests', page=page-1, per_page=per_page, p_page=p_page, p_per_page=p_per_page) }}">
+                  <i class="bi bi-chevron-left"></i>
+                </a>
+              </li>
+
+              {% set start_p = page - 2 %}
+              {% set end_p = page + 2 %}
+              {% if start_p < 1 %}{% set start_p = 1 %}{% endif %}
+              {% if end_p > total_pages %}{% set end_p = total_pages %}{% endif %}
+
+              {% if start_p > 1 %}
+                <li class="page-item">
+                  <a class="page-link"
+                     href="{{ url_for('admin_project_requests', page=1, per_page=per_page, p_page=p_page, p_per_page=p_per_page) }}">1</a>
+                </li>
+                {% if start_p > 2 %}
+                  <li class="page-item disabled"><span class="page-link">…</span></li>
+                {% endif %}
+              {% endif %}
+
+              {% for p in range(start_p, end_p+1) %}
+                <li class="page-item {% if p == page %}active{% endif %}">
+                  <a class="page-link"
+                     href="{{ url_for('admin_project_requests', page=p, per_page=per_page, p_page=p_page, p_per_page=p_per_page) }}">{{ p }}</a>
+                </li>
+              {% endfor %}
+
+              {% if end_p < total_pages %}
+                {% if end_p < total_pages - 1 %}
+                  <li class="page-item disabled"><span class="page-link">…</span></li>
+                {% endif %}
+                <li class="page-item">
+                  <a class="page-link"
+                     href="{{ url_for('admin_project_requests', page=total_pages, per_page=per_page, p_page=p_page, p_per_page=p_per_page) }}">{{ total_pages }}</a>
+                </li>
+              {% endif %}
+
+              <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+                <a class="page-link"
+                   href="{{ url_for('admin_project_requests', page=page+1, per_page=per_page, p_page=p_page, p_per_page=p_per_page) }}">
+                  <i class="bi bi-chevron-right"></i>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="text-center py-4 muted">ยังไม่มีรายการล่าสุด</div>
+    {% endif %}
+  </div>
+
+</div>
+
+
+<!-- ================================================== -->
+<!-- Scripts -->
+<!-- ================================================== -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

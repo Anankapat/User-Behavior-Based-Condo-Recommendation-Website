@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<!-- Template: profile.html | formatted for readability (no behavior changes) -->
+
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>โปรไฟล์</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Leaflet -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+
+  <!-- Flatpickr -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+
+  <!-- ================================================== -->
+  <!-- Page Styles -->
+  <!-- ================================================== -->
+
+  <style>
+    :root{
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --shadow: 0 14px 40px rgba(15, 23, 42, .10);
+      --radius: 18px;
+
+      --greenSolid: #118C4F;
+      --greenSolidHover: #0F7E47;
+      --greenSolidActive: #0E6F3F;
+    }
+
+    body{
+      font-family: "Prompt", sans-serif;
+      background:
+        radial-gradient(900px 500px at 15% 10%, rgba(17,140,79,.10), transparent 55%),
+        radial-gradient(800px 450px at 90% 20%, rgba(17,140,79,.08), transparent 55%),
+        var(--bg);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 22px 14px 40px;
+      color: var(--text);
+    }
+
+    .back-btn{
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(0,0,0,.05);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, .08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #111827;
+      text-decoration: none;
+      transition: transform .15s ease, background .15s ease;
+      z-index: 1000;
+    }
+    .back-btn:hover{
+      background: #fff;
+      transform: translateY(-1px);
+      color: #111827;
+      text-decoration: none;
+    }
+
+    .profile-wrap{
+      width: 100%;
+      max-width: 760px;
+      margin-top: 14px;
+    }
+
+    .profile-box{
+      background: var(--card);
+      border: 1px solid rgba(0,0,0,.05);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 34px 30px;
+    }
+
+    .title{
+      text-align: center;
+      margin: 0;
+      font-weight: 600;
+      font-size: 22px;
+    }
+
+    .subtitle{
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 6px 0 18px;
+    }
+
+    .section-title{
+      font-size: 15px;
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 12px;
+    }
+
+    .alert{ border-radius: 14px; }
+
+    .form-label{
+      font-weight: 500;
+      font-size: 14px;
+      color: #374151;
+    }
+
+    .input-group-text{
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      color: #64748b;
+      border-radius: 14px 0 0 14px;
+      padding-inline: 14px;
+    }
+
+    .form-control, .form-select{
+      border: 1px solid var(--line);
+      border-left: 0;
+      border-radius: 0 14px 14px 0;
+      padding: 12px 14px;
+      box-shadow: none !important;
+    }
+
+    .form-control:focus, .form-select:focus{
+      border-color: rgba(17,140,79,.50);
+    }
+
+    .form-text{ color: var(--muted); }
+
+    .btn-success{
+      border: none;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 600;
+      background: var(--greenSolid);
+      box-shadow: 0 10px 24px rgba(17,140,79,.22);
+    }
+    .btn-success:hover{ background: var(--greenSolidHover); }
+    .btn-success:active{ background: var(--greenSolidActive); }
+    .btn-success:focus{ box-shadow: 0 0 0 .25rem rgba(17,140,79,.25); }
+
+    .btn-secondary,
+    .btn-outline-secondary{
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 600;
+    }
+
+    .divider{
+      height: 1px;
+      background: var(--line);
+      margin: 22px 0;
+    }
+
+    .room-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+
+    .room-item{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:10px 12px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:14px;
+      background:#fff;
+      transition: background .15s ease, border-color .15s ease, transform .15s ease;
+      user-select: none;
+      min-height: 48px;
+    }
+
+    .room-item:hover{
+      border-color: rgba(17,140,79,.40);
+      background: rgba(17,140,79,.06);
+      transform: translateY(-1px);
+    }
+
+    .interest-toggle .btn{
+      border-radius: 14px !important;
+      font-weight: 600;
+    }
+
+    .interest-toggle .btn-check:checked + .btn{
+      background: var(--greenSolid);
+      border-color: var(--greenSolid);
+      color: #fff;
+    }
+
+    .map-wrapper{
+      position:relative;
+      height: 320px;
+      border-radius: 14px;
+      overflow:hidden;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    #map{ height:100%; width:100%; }
+
+    .map-current-btn{
+      position:absolute;
+      right:10px;
+      bottom:10px;
+      width:40px;
+      height:40px;
+      border-radius:999px;
+      border:1px solid rgba(0,0,0,.06);
+      background: rgba(255,255,255,.95);
+      box-shadow: 0 10px 24px rgba(15,23,42,.12);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      z-index:1000;
+    }
+
+    .map-current-btn i{ font-size:18px; color: var(--greenSolid); }
+    .map-current-btn:hover{ background:#fff; }
+
+    .map-overlay-bottom{
+      position:absolute;
+      left:10px;
+      right:10px;
+      bottom:10px;
+      background: rgba(255,255,255,.98);
+      border: 1px solid rgba(0,0,0,.06);
+      border-radius: 14px;
+      box-shadow: 0 14px 40px rgba(15,23,42,.16);
+      padding: 10px 12px;
+      z-index:1000;
+    }
+
+    .map-overlay-bottom h6{ font-size:14px; margin-bottom:4px; }
+    .map-overlay-bottom small{ font-size:12px; color:#555; }
+
+    #appToast{
+      border-radius: 16px;
+      box-shadow: 0 14px 40px rgba(15,23,42,.18);
+      overflow: hidden;
+    }
+
+    #appToast .toast-body{
+      font-size: 14px;
+      line-height: 1.35;
+      padding: 12px 14px;
+    }
+
+    .flatpickr-calendar{
+      font-family: "Prompt", sans-serif;
+      border: 1px solid rgba(0,0,0,.06);
+      border-radius: 18px;
+      box-shadow: 0 18px 50px rgba(15,23,42,.18);
+      overflow: hidden;
+    }
+
+    .flatpickr-months{
+      background: linear-gradient(135deg, rgba(17,140,79,.12), rgba(17,140,79,.05));
+      padding: 10px 10px 8px;
+    }
+
+    .flatpickr-weekdays{
+      background: #fff;
+      border-bottom: 1px solid rgba(0,0,0,.05);
+    }
+
+    .flatpickr-weekday{
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .flatpickr-day{ border-radius: 12px; }
+    .flatpickr-day:hover{ background: rgba(17,140,79,.10); }
+    .flatpickr-day.today{ border-color: rgba(17,140,79,.55); }
+
+    .flatpickr-day.selected,
+    .flatpickr-day.startRange,
+    .flatpickr-day.endRange{
+      background: #118C4F;
+      border-color: #118C4F;
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(17,140,79,.20);
+    }
+
+    .flatpickr-day.inRange{
+      background: rgba(17,140,79,.12);
+      border-color: transparent;
+    }
+
+    @media (max-width: 576px){
+      .profile-box{ padding: 26px 18px; }
+      .room-grid{ grid-template-columns: 1fr; }
+    }
+    
+    .input-group-text.invalid-left{
+  border-color:#dc3545 !important;
+  color:#dc3545;
+  background:#fff;
+}
+
+
+.form-control.is-invalid, .form-select.is-invalid{
+  border-color: rgba(220,53,69,.65) !important;
+}
+.input-group .input-group-text.invalid-left{
+  border-color: rgba(220,53,69,.65) !important;
+  color: rgba(220,53,69,.9);
+  background: rgba(220,53,69,.06);
+}
+
+
+.form-control[readonly]{
+  background: #f3f4f6 !important;
+  color: #6b7280;
+  cursor: not-allowed;
+}
+
+  </style>
+</head>
+
+<body>
+
+  
+  <!-- ================================================== -->
+  <!-- 1) BACK BUTTON                                       -->
+  <!-- หน้าที่: ปุ่มย้อนกลับไปหน้า home                    -->
+  <!-- ================================================== -->
+
+  <a href="{{ url_for('home') }}" class="back-btn" aria-label="ย้อนกลับ">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+
+
+  <!-- ================================================== -->
+  <!-- Main Content -->
+  <!-- ================================================== -->
+
+  
+  <!-- ================================================== -->
+  <!-- 2) PROFILE FORM WRAPPER                              -->
+  <!-- หน้าที่: กล่องฟอร์มหลักของหน้า profile            -->
+  <!-- ================================================== -->
+
+  <div class="profile-wrap">
+    <form method="POST" action="{{ url_for('profile') }}">
+      <div class="profile-box">
+        <h1 class="title">แก้ไขโปรไฟล์</h1>
+        <div class="subtitle">อัปเดตข้อมูลส่วนตัวและความสนใจของคุณ</div>
+
+                <!-- ================================================== -->
+        <!-- 3) FLASH MESSAGE                                    -->
+        <!-- หน้าที่: แสดงข้อความแจ้งผลจาก backend              -->
+        <!-- ================================================== -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} text-center py-2">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+                <!-- ================================================== -->
+        <!-- 4) PERSONAL INFO SECTION                             -->
+        <!-- หน้าที่: ข้อมูลพื้นฐานของผู้ใช้                    -->
+        <!-- ================================================== -->
+
+        <div class="section-title"><i class="bi bi-person-circle me-1"></i>ข้อมูลส่วนตัว</div>
+
+        <div class="mb-3">
+  <label for="username" class="form-label">ชื่อผู้ใช้ <span class="text-danger">*</span></label>
+
+  <div class="input-group">
+    <span class="input-group-text" id="left_username"><i class="bi bi-person-fill"></i></span>
+    <input type="text"
+           class="form-control"
+           id="username"
+           name="username"
+           value="{{ user.username or '' }}"
+           required>
+  </div>
+
+  
+  <div id="usernameErrLive" class="text-danger small mt-1" style="display:none;"></div>
+</div>
+
+        <div class="mb-3">
+  <label for="email" class="form-label">อีเมล <span class="text-danger">*</span></label>
+
+  <div class="input-group">
+    <span class="input-group-text"><i class="bi bi-envelope-fill"></i></span>
+    <input type="email"
+           class="form-control"
+           id="email"
+           name="email"
+           value="{{ user.email or '' }}"
+           readonly>
+  </div>
+
+  <div class="form-text">อีเมลไม่สามารถแก้ไขได้</div>
+</div>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label for="gender" class="form-label">เพศ</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-gender-ambiguous"></i></span>
+              <select class="form-select" id="gender" name="gender">
+                <option value="M" {% if user.gender == 'M' %}selected{% endif %}>ชาย</option>
+                <option value="F" {% if user.gender == 'F' %}selected{% endif %}>หญิง</option>
+              </select>
+            </div>
+          </div>
+
+         <div class="col-md-6">
+  <label for="birthdate" class="form-label">วันเกิด <span class="text-danger">*</span></label>
+  <div class="input-group">
+    <span class="input-group-text" id="left_birthdate"><i class="bi bi-calendar-fill"></i></span>
+    <input type="text"
+           class="form-control"
+           id="birthdate"
+           name="birthday"
+           value="{{ user.birthday or '' }}"
+           placeholder="วว/ดด/ปปปป"
+           readonly
+           required>
+  </div>
+  <div id="birthdayErrLive" class="text-danger small mt-1" style="display:none;"></div>
+  <div class="form-text">อายุ: <span id="ageDisplay">-</span> ปี</div>
+  <div class="form-text" style="color: #dc3545;">อายุต้องไม่น้อยกว่า 18 ปี</div>
+</div>
+
+        <div class="mb-3">
+          <label for="occupation" class="form-label">อาชีพ</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-briefcase-fill"></i></span>
+            <select class="form-select" id="occupation" name="occupation">
+              <option value="">-- เลือกอาชีพ --</option>
+              <option value="นักเรียน/นักศึกษา" {% if user.occupation == 'นักเรียน/นักศึกษา' %}selected{% endif %}>นักเรียน/นักศึกษา</option>
+              <option value="พนักงานบริษัทเอกชน" {% if user.occupation == 'พนักงานบริษัทเอกชน' %}selected{% endif %}>พนักงานบริษัทเอกชน</option>
+              <option value="เจ้าของธุรกิจ" {% if user.occupation == 'เจ้าของธุรกิจ' %}selected{% endif %}>เจ้าของธุรกิจ</option>
+              <option value="ข้าราชการ" {% if user.occupation == 'ข้าราชการ' %}selected{% endif %}>ข้าราชการ</option>
+              <option value="แพทย์" {% if user.occupation == 'แพทย์' %}selected{% endif %}>แพทย์</option>
+              <option value="พยาบาล" {% if user.occupation == 'พยาบาล' %}selected{% endif %}>พยาบาล</option>
+              <option value="วิศวกร" {% if user.occupation == 'วิศวกร' %}selected{% endif %}>วิศวกร</option>
+              <option value="ครู/อาจารย์" {% if user.occupation == 'ครู/อาจารย์' %}selected{% endif %}>ครู/อาจารย์</option>
+              <option value="ฟรีแลนซ์" {% if user.occupation == 'ฟรีแลนซ์' %}selected{% endif %}>ฟรีแลนซ์</option>
+            </select>
+          </div>
+          <div class="form-text">ไม่บังคับ</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="income" class="form-label">รายได้ (บาท)</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-currency-exchange"></i></span>
+            <select class="form-select" id="income" name="income">
+              <option value="">-- เลือกช่วงรายได้ --</option>
+              <option value="10,000-20,000" {% if user.income == '10,000-20,000' %}selected{% endif %}>10,000-20,000</option>
+              <option value="20,001-30,000" {% if user.income == '20,001-30,000' %}selected{% endif %}>20,001-30,000</option>
+              <option value="30,001-40,000" {% if user.income == '30,001-40,000' %}selected{% endif %}>30,001-40,000</option>
+              <option value="40,001-50,000" {% if user.income == '40,001-50,000' %}selected{% endif %}>40,001-50,000</option>
+              <option value="50,001-60,000" {% if user.income == '50,001-60,000' %}selected{% endif %}>50,001-60,000</option>
+              <option value="60,001-70,000" {% if user.income == '60,001-70,000' %}selected{% endif %}>60,001-70,000</option>
+              <option value="70,001-80,000" {% if user.income == '70,001-80,000' %}selected{% endif %}>70,001-80,000</option>
+              <option value="80,001-90,000" {% if user.income == '80,001-90,000' %}selected{% endif %}>80,001-90,000</option>
+              <option value="90,001-100,000" {% if user.income == '90,001-100,000' %}selected{% endif %}>90,001-100,000</option>
+              <option value="มากกว่า 100,000" {% if user.income == 'มากกว่า 100,000' %}selected{% endif %}>มากกว่า 100,000</option>
+            </select>
+          </div>
+          <div class="form-text">ระบุรายได้ต่อเดือน (ไม่บังคับ)</div>
+        </div>
+
+        <div class="divider"></div>
+
+                <!-- ================================================== -->
+        <!-- 5) INTEREST + LOCATION SECTION                       -->
+        <!-- หน้าที่: ความสนใจของผู้ใช้ + พิกัดที่อยู่อาศัย     -->
+        <!-- ================================================== -->
+
+        <div class="section-title"><i class="bi bi-stars me-1"></i>ความสนใจและตำแหน่ง</div>
+
+        <div class="mb-4">
+          <label class="form-label"><i class="bi bi-building"></i> ประเภทห้องที่สนใจ</label>
+          <div class="room-grid">
+            <label class="room-item">
+              <input type="checkbox" class="form-check-input" name="bedroom_prefer" value="Studio"
+                     {% if 'Studio' in user.bedroom_prefer_list %}checked{% endif %}>
+              <span>Studio</span>
+            </label>
+            <label class="room-item">
+              <input type="checkbox" class="form-check-input" name="bedroom_prefer" value="1 Bedroom"
+                     {% if '1 Bedroom' in user.bedroom_prefer_list %}checked{% endif %}>
+              <span>1 Bedroom</span>
+            </label>
+            <label class="room-item">
+              <input type="checkbox" class="form-check-input" name="bedroom_prefer" value="2 Bedroom"
+                     {% if '2 Bedroom' in user.bedroom_prefer_list %}checked{% endif %}>
+              <span>2 Bedroom</span>
+            </label>
+            <label class="room-item">
+              <input type="checkbox" class="form-check-input" name="bedroom_prefer" value="3 Bedroom"
+                     {% if '3 Bedroom' in user.bedroom_prefer_list %}checked{% endif %}>
+              <span>3 Bedroom</span>
+            </label>
+            <label class="room-item">
+              <input type="checkbox" class="form-check-input" name="bedroom_prefer" value="4 Bedroom"
+                     {% if '4 Bedroom' in user.bedroom_prefer_list %}checked{% endif %}>
+              <span>4 Bedroom</span>
+            </label>
+          </div>
+          <div class="form-text mt-1">เลือกได้มากกว่า 1 ข้อ</div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label"><i class="bi bi-basket"></i> ความสนใจ</label>
+          <div class="btn-group w-100 interest-toggle" role="group">
+            <input type="radio" class="btn-check" name="prefer_mode" id="interest_buy" value="buy" autocomplete="off"
+                   {% if user.prefer_mode == 'buy' %}checked{% endif %}>
+            <label class="btn btn-outline-success w-100" for="interest_buy">ซื้อ</label>
+
+            <input type="radio" class="btn-check" name="prefer_mode" id="interest_rent" value="rent" autocomplete="off"
+                   {% if user.prefer_mode == 'rent' %}checked{% endif %}>
+            <label class="btn btn-outline-success w-100" for="interest_rent">เช่า</label>
+
+            <input type="radio" class="btn-check" name="prefer_mode" id="interest_both" value="both" autocomplete="off"
+                   {% if user.prefer_mode == 'both' or not user.prefer_mode %}checked{% endif %}>
+            <label class="btn btn-outline-success w-100" for="interest_both">ทั้งสอง</label>
+          </div>
+          <div class="form-text mt-1">เลือกได้ 1 แบบ</div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label"><i class="bi bi-geo"></i> สนใจติดกับ/ใกล้</label>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="room-item">
+                <input type="checkbox" class="form-check-input" name="prefer_nearby" value="MRT"
+                       {% if 'MRT' in user.prefer_nearby_list %}checked{% endif %}>
+                <span>MRT</span>
+              </label>
+            </div>
+            <div class="col-6">
+              <label class="room-item">
+                <input type="checkbox" class="form-check-input" name="prefer_nearby" value="BTS"
+                       {% if 'BTS' in user.prefer_nearby_list %}checked{% endif %}>
+                <span>BTS</span>
+              </label>
+            </div>
+            <div class="col-6">
+              <label class="room-item">
+                <input type="checkbox" class="form-check-input" name="prefer_nearby" value="Shopping Mall"
+                       {% if 'Shopping Mall' in user.prefer_nearby_list %}checked{% endif %}>
+                <span>Shopping Mall</span>
+              </label>
+            </div>
+            <div class="col-6">
+              <label class="room-item">
+                <input type="checkbox" class="form-check-input" name="prefer_nearby" value="Hospital"
+                       {% if 'Hospital' in user.prefer_nearby_list %}checked{% endif %}>
+                <span>Hospital</span>
+              </label>
+            </div>
+            <div class="col-6">
+              <label class="room-item">
+                <input type="checkbox" class="form-check-input" name="prefer_nearby" value="School"
+                       {% if 'School' in user.prefer_nearby_list %}checked{% endif %}>
+                <span>School</span>
+              </label>
+            </div>
+            <div class="col-6">
+              <label class="room-item">
+                <input type="checkbox" class="form-check-input" name="prefer_nearby" value="University"
+                       {% if 'University' in user.prefer_nearby_list %}checked{% endif %}>
+                <span>University</span>
+              </label>
+            </div>
+            <div class="col-6">
+              <label class="room-item">
+                <input type="checkbox" class="form-check-input" name="prefer_nearby" value="Popular Areas"
+                       {% if 'Popular Areas' in user.prefer_nearby_list %}checked{% endif %}>
+                <span>Popular Areas</span>
+              </label>
+            </div>
+          </div>
+          <div class="form-text mt-1">เลือกได้มากกว่า 1 ข้อ</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label"><i class="bi bi-geo-alt"></i> ตำแหน่งที่อยู่อาศัย</label>
+          <div class="map-wrapper">
+            <div id="map"></div>
+
+            <button type="button" class="map-current-btn" onclick="useCurrentLocation()" title="ใช้ตำแหน่งปัจจุบัน">
+              <i class="bi bi-geo-alt-fill"></i>
+            </button>
+
+            <div id="mapOverlayBottom" class="map-overlay-bottom d-none">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <h6 class="mb-1"><i class="bi bi-geo-alt-fill text-danger"></i> ตำแหน่งที่เลือก</h6>
+                  <small>ละติจูด: <span id="latDisplay">-</span></small><br>
+                  <small>ลองจิจูด: <span id="lngDisplay">-</span></small>
+                </div>
+                <button type="button" class="btn btn-outline-danger btn-sm ms-2" onclick="clearPin()">ล้าง</button>
+              </div>
+              <button type="button" class="btn btn-success w-100" onclick="confirmPin()">บันทึกตำแหน่ง</button>
+            </div>
+          </div>
+
+          <div class="form-text mt-2">
+            ค้นหาสถานที่จากกล่องค้นหาหรือแตะบนแผนที่เพื่อปักหมุด
+          </div>
+        </div>
+
+                <!-- ================================================== -->
+        <!-- 6) HIDDEN LOCATION INPUTS                            -->
+        <!-- หน้าที่: เก็บละติจูด/ลองจิจูดจริงที่จะ submit      -->
+        <!-- ================================================== -->
+
+        <input type="hidden" id="home_lat" name="home_lat" value="{{ user.home_lat or '' }}">
+        <input type="hidden" id="home_lng" name="home_lng" value="{{ user.home_lng or '' }}">
+
+        <div class="row mt-3">
+          <div class="col-md-6 mb-3 mb-md-0">
+            <label class="form-label">Latitude</label>
+            <input type="text" class="form-control border rounded-4" value="{{ user.home_lat or '' }}" id="home_lat_show" >
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Longitude</label>
+            <input type="text" class="form-control border rounded-4" value="{{ user.home_lng or '' }}" id="home_lng_show" >
+          </div>
+        </div>
+
+                <!-- ================================================== -->
+        <!-- 7) FORM ACTIONS                                      -->
+        <!-- หน้าที่: ปุ่มกลับและปุ่มบันทึกข้อมูล               -->
+        <!-- ================================================== -->
+
+        <div class="d-flex gap-2 mt-4">
+          <a href="{{ url_for('home') }}" class="btn btn-secondary w-100">กลับ</a>
+          <button type="submit" class="btn btn-success w-100">บันทึกข้อมูล</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  
+  <!-- ================================================== -->
+  <!-- 8) TOAST COMPONENT                                    -->
+  <!-- หน้าที่: กล่องแจ้งเตือนฝั่ง frontend                 -->
+  <!-- ================================================== -->
+
+  <!-- Toast -->
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 3000;">
+    <div id="appToast" class="toast border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex align-items-stretch">
+        <div class="toast-body" id="appToastBody"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ================================================== -->
+  <!-- Scripts -->
+  <!-- ================================================== -->
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/th.js"></script>
+
+  <script>
+
+    // =========================================================
+    // PROFILE PAGE JS (จัดหมวดให้อ่านง่ายขึ้น)
+    // - Toast
+    // - Age / Birthday
+    // - Map / Pin / Current Location
+    // - Flatpickr Date Picker
+    // - Username Duplicate Check
+    // - Init
+    // =========================================================
+
+    // =============================
+    // DOM ELEMENTS
+    // =============================
+
+  const formEl        = document.querySelector("form");
+  const usernameEl    = document.getElementById("username");
+  const leftUsername  = document.getElementById("left_username");
+  const usernameLive  = document.getElementById("usernameErrLive");
+
+  const birthdateEl   = document.getElementById("birthdate");
+  const ageDisplayEl  = document.getElementById("ageDisplay");
+
+  const homeLatEl     = document.getElementById("home_lat");
+  const homeLngEl     = document.getElementById("home_lng");
+  const homeLatShowEl = document.getElementById("home_lat_show");
+  const homeLngShowEl = document.getElementById("home_lng_show");
+
+  const mapOverlayEl  = document.getElementById("mapOverlayBottom");
+  const latDisplayEl  = document.getElementById("latDisplay");
+  const lngDisplayEl  = document.getElementById("lngDisplay");
+
+  const toastEl       = document.getElementById("appToast");
+  const toastBodyEl   = document.getElementById("appToastBody");
+
+    // =============================
+    // STATE
+    // =============================
+  let mapInstance = null;
+  let mapMarker = null;
+
+  let dupUsername = false;
+  let dupTimer = null;
+
+    // =============================
+    // TOAST
+    // =============================
+  function showToast(message, variant = "success") {
+    if(!toastEl || !toastBodyEl) return;
+
+    toastEl.classList.remove("text-bg-danger","text-bg-success","text-bg-warning","text-bg-info","text-bg-secondary");
+    toastEl.classList.add("text-bg-" + variant);
+
+    toastBodyEl.innerHTML = message;
+
+    const t = bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3000 });
+    t.show();
+  }
+    // =============================
+    // AGE / BIRTHDAY
+    // =============================
+
+    // คำนวณอายุ
+    function getAgeFromBirthdate(dateStr) {
+  if (!dateStr) return null;
+
+  const birth = new Date(dateStr);
+  if (isNaN(birth.getTime())) return null;
+
+  const today = new Date();
+  let age = today.getFullYear() - birth.getFullYear();
+  const m = today.getMonth() - birth.getMonth();
+
+  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+    age--;
+  }
+  return age;
+}
+
+  // เงื่อนไขวันเกิด
+
+  function validateBirthday(showToastMsg = false) {
+    const birthdate = (birthdateEl?.value || "").trim();
+
+    if (!birthdate) {
+      if (showToastMsg) showToast("กรุณาเลือกวันเกิด", "warning");
+      if (ageDisplayEl) ageDisplayEl.textContent = "-";
+      return false;
+    }
+
+    const age = getAgeFromBirthdate(birthdate);
+
+    if (age === null) {
+      if (showToastMsg) showToast("วันเกิดไม่ถูกต้อง", "warning");
+      if (ageDisplayEl) ageDisplayEl.textContent = "-";
+      return false;
+    }
+
+    if (age < 18) {
+      if (showToastMsg) showToast("อายุต้องไม่น้อยกว่า 18 ปี", "warning");
+      if (ageDisplayEl) ageDisplayEl.textContent = age;
+      return false;
+    }
+
+    if (ageDisplayEl) ageDisplayEl.textContent = age;
+    return true;
+  }
+
+// ฟังก์ชันนี้มีไว้ แสดงอายุบนหน้าเว็บ
+  function calculateAge() {
+    const birthdate = birthdateEl?.value;
+    if (!birthdate || !ageDisplayEl) {
+      if (ageDisplayEl) ageDisplayEl.textContent = "-";
+      return;
+    }
+
+    const age = getAgeFromBirthdate(birthdate);
+    ageDisplayEl.textContent = (age !== null && age >= 0) ? age : "-";
+  }
+
+// ฟังก์ชันนี้เอาไว้เปิดใช้งาน ปฏิทิน flatpickr กับช่องวันเกิด
+  function initBirthdayPicker() {
+    if (!window.flatpickr || !birthdateEl) return;
+
+    flatpickr.localize(flatpickr.l10ns.th);
+    flatpickr("#birthdate", {
+      dateFormat: "Y-m-d",
+      altInput: true,
+      altFormat: "d/m/Y",
+      altInputClass: "form-control",
+      allowInput: true,
+      disableMobile: true,
+      onReady: function() {
+        validateBirthday(false);
+      },
+      onChange: function() {
+        validateBirthday(false);
+      }
+    });
+  }
+    // =============================
+    // MAP
+    // =============================
+
+    // สร้างเเผนที่จากพีกัด
+    function initMap() {
+      if (mapInstance) return;
+
+      const existingLat = parseFloat(homeLatEl?.value);
+      const existingLng = parseFloat(homeLngEl?.value);
+
+      const defaultLat = !isNaN(existingLat) ? existingLat : 13.7563;
+      const defaultLng = !isNaN(existingLng) ? existingLng : 100.5018;
+      const defaultZoom = (!isNaN(existingLat) && !isNaN(existingLng)) ? 14 : 11;
+
+      mapInstance = L.map("map").setView([defaultLat, defaultLng], defaultZoom);
+
+      // เพิ่มชั้นแผนที่จริงลงไป
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(mapInstance);
+
+      // พิ่มกล่องค้นหาสถานที่บนแผนที่
+      L.Control.geocoder({
+        defaultMarkGeocode: false,
+        placeholder: "ค้นหาสถานที่..."
+      })
+      // เอา geocoder ไปแสดงบนแผนที่จริง
+      .on("markgeocode", function(e) {
+        const latlng = e.geocode.center;
+        mapInstance.setView(latlng, 15);
+        if (mapMarker) mapMarker.setLatLng(latlng);
+        else mapMarker = L.marker(latlng).addTo(mapInstance);
+        setPin(latlng.lat, latlng.lng);
+      })
+      .addTo(mapInstance);
+      mapInstance.on("click", function(e) {
+        const lat = e.latlng.lat;
+        const lng = e.latlng.lng;
+        if (mapMarker) mapMarker.setLatLng(e.latlng);
+        else mapMarker = L.marker(e.latlng).addTo(mapInstance);
+        setPin(lat, lng);
+      });
+
+      // ให้สร้างหมุดตำแหน่งเดิมขึ้นมาทันทีตอนเปิดหน้า
+      if (!isNaN(existingLat) && !isNaN(existingLng)) {
+        mapMarker = L.marker([existingLat, existingLng]).addTo(mapInstance);
+        setPin(existingLat, existingLng, false);
+      }
+    }
+
+    // บันทึกตำแหน่งลงฟอร์ม ละเอาค่าใส่ hinden input
+    function setPin(lat, lng, toast = false) {
+      if(homeLatEl) homeLatEl.value = lat.toFixed(6);
+      if(homeLngEl) homeLngEl.value = lng.toFixed(6);
+
+      if(homeLatShowEl) homeLatShowEl.value = lat.toFixed(6);
+      if(homeLngShowEl) homeLngShowEl.value = lng.toFixed(6);
+
+      if(latDisplayEl) latDisplayEl.textContent = lat.toFixed(6);
+      if(lngDisplayEl) lngDisplayEl.textContent = lng.toFixed(6);
+      mapOverlayEl?.classList.remove("d-none");
+
+      if (toast) {
+        showToast("อัปเดตตำแหน่งแล้ว", "success");
+      }
+    }
+
+    // ฟังก์ชันนี้ใช้สำหรับปุ่ม ใช้ตำแหน่งปัจจุบัน
+    function useCurrentLocation() {
+      if (!navigator.geolocation) {
+        showToast("เบราว์เซอร์ของคุณไม่รองรับการระบุตำแหน่ง", "warning");
+        return;
+      }
+
+      // ขอพิกัดปัจจุบันจาก browser / อุปกรณ์ของผู้ใช้
+      navigator.geolocation.getCurrentPosition(
+        function(position) {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+
+          if (mapInstance) {
+            mapInstance.setView([lat, lng], 14);
+            if (mapMarker) mapMarker.setLatLng([lat, lng]);
+            else mapMarker = L.marker([lat, lng]).addTo(mapInstance);
+          }
+          setPin(lat, lng, true);
+        },
+        function(error) {
+          showToast("ไม่สามารถดึงตำแหน่งปัจจุบันได้: " + error.message, "warning");
+        }
+      );
+    }
+
+    // ล้างค่าพิกัดทั้งหมด
+    function clearPin() {
+      if(homeLatEl) homeLatEl.value = "";
+      if(homeLngEl) homeLngEl.value = "";
+      if(homeLatShowEl) homeLatShowEl.value = "";
+      if(homeLngShowEl) homeLngShowEl.value = "";
+
+      if(latDisplayEl) latDisplayEl.textContent = "-";
+      if(lngDisplayEl) lngDisplayEl.textContent = "-";
+      mapOverlayEl?.classList.add("d-none");
+
+      if (mapInstance && mapMarker) {
+        mapInstance.removeLayer(mapMarker);
+        mapMarker = null;
+      }
+
+      showToast("ล้างตำแหน่งแล้ว", "info");
+    }
+
+    function confirmPin() {
+      showToast("บันทึกตำแหน่งแล้ว", "success");
+    }
+
+    // =============================
+    // USERNAME DUPLICATE CHECK
+    // =============================
+
+    // แสดงหรือซ่อนข้อความ error ของช่อง username
+  function setUsernameError(msg){
+    if(!usernameEl || !usernameLive) return;
+
+    if(msg){
+      usernameLive.textContent = msg;
+      usernameLive.style.display = "block";
+      usernameEl.classList.add("is-invalid");
+      if(leftUsername) leftUsername.classList.add("invalid-left");
+    }else{
+      usernameLive.textContent = "";
+      usernameLive.style.display = "none";
+      usernameEl.classList.remove("is-invalid");
+      if(leftUsername) leftUsername.classList.remove("invalid-left");
+    }
+  }
+
+  // ยิง request ไปถาม backend ว่า username ซ้ำไหม
+  async function checkUsernameDupNow(){
+    if(!usernameEl) return;
+
+    const u = (usernameEl.value || "").trim();
+    if(!u){
+      dupUsername = false;
+      setUsernameError("");
+      return;
+    }
+
+    try{
+      const res = await fetch(`/api/profile/check?username=${encodeURIComponent(u)}`);
+      if(!res.ok) return;
+
+      const data = await res.json();
+      dupUsername = !!data.username_taken;
+
+      setUsernameError(dupUsername ? "ชื่อผู้ใช้นี้ถูกใช้งานแล้ว" : "");
+    }catch(e){
+      console.error("profile dup check error:", e);
+    }
+  }
+
+  function debounceUsernameDup(){
+    clearTimeout(dupTimer);
+    dupTimer = setTimeout(checkUsernameDupNow, 300);
+  }
+
+  // ฟังก์ชันนี้ใช้สำหรับ ผูก event ต่าง ๆ เข้ากับ input และ form
+  function bindUsernameDupCheck(){
+    if(!usernameEl) return;
+
+    usernameEl.addEventListener("input", debounceUsernameDup);
+    usernameEl.addEventListener("blur", checkUsernameDupNow);
+
+    if(birthdateEl){
+      birthdateEl.addEventListener("change", () => validateBirthday(false));
+      birthdateEl.addEventListener("blur", () => validateBirthday(false));
+    }
+
+    if(formEl){
+      formEl.addEventListener("submit", async (e)=>{
+        const okBirthday = validateBirthday(true);
+        if(!okBirthday){
+          e.preventDefault();
+          const visibleInput = birthdateEl?._flatpickr?.altInput || birthdateEl;
+          visibleInput?.focus();
+          return;
+        }
+
+        // เช็คอีกรอบ
+        await checkUsernameDupNow();
+        if(dupUsername){
+          e.preventDefault();
+          usernameEl.focus();
+        }
+      });
+    }
+  }
+
+    // =============================
+    // INIT
+    // =============================
+  function init(){
+    initBirthdayPicker();
+    calculateAge();
+    initMap();
+    bindUsernameDupCheck();
+  }
+
+    document.addEventListener("DOMContentLoaded", init);
+
+  </script>
+</body>
+</html>

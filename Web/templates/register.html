@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<!-- Template: register.html | formatted for readability (no behavior changes) -->
+
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>สมัครสมาชิก</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Leaflet Map CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <!-- Leaflet Geocoder CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+
+  <!-- ✅ Flatpickr (ทำปฏิทินวันเกิดให้สวย) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+
+  <!-- ================================================== -->
+  <!-- Page Styles -->
+  <!-- ================================================== -->
+
+  <style>
+    :root{
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --shadow: 0 14px 40px rgba(15, 23, 42, .10);
+      --radius: 18px;
+
+      /* ✅ เขียวทึบแบบหน้า login */
+      --greenSolid: #118C4F;
+      --greenSolidHover: #0F7E47;
+      --greenSolidActive: #0E6F3F;
+    }
+
+    body{
+      font-family: "Prompt", sans-serif;
+      background:
+        radial-gradient(900px 500px at 15% 10%, rgba(17,140,79,.10), transparent 55%),
+        radial-gradient(800px 450px at 90% 20%, rgba(17,140,79,.08), transparent 55%),
+        var(--bg);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 22px 14px 40px;
+      color: var(--text);
+    }
+
+    /* ✅ ปุ่มย้อนกลับ */
+    .back-btn{
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(0,0,0,.05);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, .08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #111827;
+      text-decoration: none;
+      transition: transform .15s ease, background .15s ease;
+      z-index: 1000;
+    }
+    .back-btn:hover{
+      background: #fff;
+      transform: translateY(-1px);
+      color: #111827;
+      text-decoration: none;
+    }
+
+    .register-wrap{
+      width: 100%;
+      max-width: 640px;
+      margin-top: 14px;
+    }
+
+    .register-box{
+      background: var(--card);
+      border: 1px solid rgba(0,0,0,.05);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 34px 30px;
+    }
+
+    .title{
+      text-align: center;
+      margin: 0;
+      font-weight: 600;
+      font-size: 22px;
+    }
+    .subtitle{
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin: 6px 0 18px;
+    }
+
+    .alert{ border-radius: 14px; }
+
+    .form-label{
+      font-weight: 500;
+      font-size: 14px;
+      color: #374151;
+    }
+
+    .input-group-text{
+      background: #f9fafb;
+      border: 1px solid var(--line);
+      color: #64748b;
+      border-radius: 14px 0 0 14px;
+      padding-inline: 14px;
+    }
+    .form-control, .form-select{
+      border: 1px solid var(--line);
+      border-left: 0;
+      border-radius: 0 14px 14px 0;
+      padding: 12px 14px;
+      box-shadow: none !important;
+    }
+    .form-control:focus, .form-select:focus{
+      border-color: rgba(17,140,79,.50);
+    }
+
+    /* ✅ invalid state */
+    .form-control.is-invalid, .form-select.is-invalid{
+      border-color: rgba(220,53,69,.65) !important;
+    }
+    .input-group .input-group-text.invalid-left{
+      border-color: rgba(220,53,69,.65) !important;
+      color: rgba(220,53,69,.9);
+      background: rgba(220,53,69,.06);
+    }
+
+    .form-text{ color: var(--muted); }
+
+    /* ✅ ปุ่มเขียวทึบเหมือนหน้า login */
+    .btn-success{
+      border: none;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 600;
+      background: var(--greenSolid);
+      box-shadow: 0 10px 24px rgba(17,140,79,.22);
+    }
+    .btn-success:hover{ background: var(--greenSolidHover); }
+    .btn-success:active{ background: var(--greenSolidActive); }
+    .btn-success:focus{ box-shadow: 0 0 0 .25rem rgba(17,140,79,.25); }
+
+    .btn-secondary{
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 600;
+    }
+
+    /* ====== STEP 2 UI ====== */
+    .map-wrapper{
+      position:relative;
+      height: 320px;
+      border-radius: 14px;
+      overflow:hidden;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    #map{ height:100%; width:100%; }
+
+    .map-current-btn{
+      position:absolute;
+      right:10px;
+      bottom:10px;
+      width:40px;
+      height:40px;
+      border-radius:999px;
+      border:1px solid rgba(0,0,0,.06);
+      background: rgba(255,255,255,.95);
+      box-shadow: 0 10px 24px rgba(15,23,42,.12);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      z-index:1000;
+    }
+    .map-current-btn i{ font-size:18px; color: var(--greenSolid); }
+    .map-current-btn:hover{ background:#fff; }
+
+    .map-overlay-bottom{
+      position:absolute;
+      left:10px;
+      right:10px;
+      bottom:10px;
+      background: rgba(255,255,255,.98);
+      border: 1px solid rgba(0,0,0,.06);
+      border-radius: 14px;
+      box-shadow: 0 14px 40px rgba(15,23,42,.16);
+      padding: 10px 12px;
+      z-index:1000;
+    }
+    .map-overlay-bottom h6{ font-size:14px; margin-bottom:4px; }
+    .map-overlay-bottom small{ font-size:12px; color:#555; }
+
+    .room-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    .room-item{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:10px 12px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:14px;
+      background:#fff;
+      transition: background .15s ease, border-color .15s ease, transform .15s ease;
+      user-select: none;
+    }
+    .room-item:hover{
+      border-color: rgba(17,140,79,.40);
+      background: rgba(17,140,79,.06);
+      transform: translateY(-1px);
+    }
+
+    .interest-toggle .btn{
+      border-radius: 14px !important;
+      font-weight: 600;
+    }
+    .interest-toggle .btn-check:checked + .btn{
+      background: var(--greenSolid);
+      border-color: var(--greenSolid);
+      color: #fff;
+    }
+
+    /* ✅ Toast */
+    #appToast{
+      border-radius: 16px;
+      box-shadow: 0 14px 40px rgba(15,23,42,.18);
+      overflow: hidden;
+    }
+    #appToast .toast-body{
+      font-size: 14px;
+      line-height: 1.35;
+      padding: 12px 14px;
+    }
+
+    /* ===== Flatpickr Theme (เข้าธีมเว็บ) ===== */
+    .flatpickr-calendar{
+      font-family: "Prompt", sans-serif;
+      border: 1px solid rgba(0,0,0,.06);
+      border-radius: 18px;
+      box-shadow: 0 18px 50px rgba(15,23,42,.18);
+      overflow: hidden;
+    }
+    .flatpickr-months{
+      background: linear-gradient(135deg, rgba(17,140,79,.12), rgba(17,140,79,.05));
+      padding: 10px 10px 8px;
+    }
+    .flatpickr-weekdays{
+      background: #fff;
+      border-bottom: 1px solid rgba(0,0,0,.05);
+    }
+    .flatpickr-weekday{
+      color: #64748b;
+      font-weight: 600;
+    }
+    .flatpickr-day{ border-radius: 12px; }
+    .flatpickr-day:hover{ background: rgba(17,140,79,.10); }
+    .flatpickr-day.today{ border-color: rgba(17,140,79,.55); }
+
+    .flatpickr-day.selected,
+    .flatpickr-day.startRange,
+    .flatpickr-day.endRange{
+      background: #118C4F;
+      border-color: #118C4F;
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(17,140,79,.20);
+    }
+    .flatpickr-day.inRange{
+      background: rgba(17,140,79,.12);
+      border-color: transparent;
+    }
+
+    @media (max-width: 576px){
+      .register-box{ padding: 26px 18px; }
+      .room-grid{ grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <a href="{{ url_for('login') }}" class="back-btn" aria-label="ย้อนกลับ">
+    <i class="bi bi-arrow-left"></i>
+  </a>
+
+
+  <!-- ================================================== -->
+  <!-- Main Content -->
+  <!-- ================================================== -->
+
+  <div class="register-wrap">
+    <form method="POST" action="{{ url_for('register') }}" onsubmit="return validateBeforeSubmit()" id="registerForm">
+
+     
+      <div id="step1" class="register-box">
+        <h1 class="title">สมัครสมาชิก</h1>
+        <div class="subtitle">กรอกข้อมูลเพื่อสร้างบัญชีใหม่</div>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="alert alert-danger text-center py-2">{{ messages[0] }}</div>
+          {% endif %}
+        {% endwith %}
+
+        <div class="mb-3">
+  <label for="username" class="form-label">ชื่อผู้ใช้ <span class="text-danger">*</span></label>
+  
+  <div class="input-group">
+    <span class="input-group-text {% if errors.username %}invalid-left{% endif %}" id="left_username">
+      <i class="bi bi-person-fill"></i>
+    </span>
+
+    <input
+      type="text"
+      class="form-control {% if errors.username %}is-invalid{% endif %}"
+      id="username"
+      name="username"
+      autocomplete="username"
+      value="{{ form.username or '' }}"
+    >
+  </div>
+
+  {% if errors.username %}
+    <div class="text-danger small mt-1">{{ errors.username }}</div>
+  {% endif %}
+
+  <!-- ✅ live error (ต้องมีแค่อันเดียว) -->
+  <div id="usernameErrLive" class="text-danger small mt-1" style="display:none;"></div>
+</div>
+
+       <div class="mb-3">
+  <label for="email" class="form-label">อีเมล <span class="text-danger">*</span></label>
+
+  <div class="input-group">
+    <span class="input-group-text {% if errors.email %}invalid-left{% endif %}" id="left_email">
+      <i class="bi bi-envelope-fill"></i>
+    </span>
+
+    <input
+    type="email"
+    class="form-control {% if errors.email %}is-invalid{% endif %}"
+    id="email"
+    name="email"
+    autocomplete="email"
+    value="{{ form.email or '' }}"
+    title="กรุณากรอกอีเมลให้ถูกต้อง เช่น example@gmail.com"
+    inputmode="email"
+    >
+  </div>
+
+  {% if errors.email %}
+    <div class="text-danger small mt-1">{{ errors.email }}</div>
+  {% endif %}
+
+  <!-- ✅ live error (ต้องมีแค่อันเดียว) -->
+  <div id="emailErrLive" class="text-danger small mt-1" style="display:none;"></div>
+</div>
+
+        <div class="mb-3">
+          <label for="password" class="form-label">รหัสผ่าน</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+            <input type="password" class="form-control" id="password" name="password" autocomplete="new-password" minlength="8">
+            <span class="input-group-text" onclick="togglePassword('password', this)" style="cursor:pointer;">
+              <i class="bi bi-eye-slash-fill"></i>
+            </span>
+          </div>
+          <div class="form-text">รหัสผ่านต้องไม่ต่ำกว่า 8 ตัวอักษร</div>
+        </div>
+
+        <div class="mb-3">
+          <label for="confirm_password" class="form-label">ยืนยันรหัสผ่าน</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+            <input type="password" class="form-control" id="confirm_password" name="confirm_password" autocomplete="new-password" minlength="8">
+            <span class="input-group-text" onclick="togglePassword('confirm_password', this)" style="cursor:pointer;">
+              <i class="bi bi-eye-slash-fill"></i>
+            </span>
+          </div>
+          <div class="form-text">กรุณากรอกรหัสผ่านอีกครั้งเพื่อยืนยัน</div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-6">
+            <label for="gender" class="form-label">เพศ <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text" id="left_gender"><i class="bi bi-gender-ambiguous"></i></span>
+              <select class="form-select" id="gender" name="gender">
+                <option value="">-- เลือกเพศ --</option>
+                <option value="ชาย">ชาย</option>
+                <option value="หญิง">หญิง</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label for="birthdate" class="form-label">วันเกิด <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text" id="left_birthdate"><i class="bi bi-calendar-fill"></i></span>
+              <!-- ✅ เปลี่ยนจาก type=date -> text เพื่อใช้ flatpickr -->
+              <input type="text" class="form-control" id="birthdate" name="birthday"
+                     placeholder="วว/ดด/ปปปป" autocomplete="bday" readonly>
+            </div>
+            <div class="form-text">อายุ: <span id="ageDisplay">-</span> ปี</div>
+            <div class="form-text" style="color: #dc3545;">อายุต้องไม่น้อยกว่า 18 ปี</div>
+          {% if errors.birthday %}
+            <div class="text-danger small mt-1">{{ errors.birthday }}</div>
+          {% endif %}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="occupation" class="form-label">อาชีพ</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-briefcase-fill"></i></span>
+            <select class="form-select" id="occupation" name="occupation">
+              <option value="">-- เลือกอาชีพ --</option>
+              <option value="นักเรียน/นักศึกษา">นักเรียน/นักศึกษา</option>
+              <option value="พนักงานบริษัทเอกชน">พนักงานบริษัทเอกชน</option>
+              <option value="เจ้าของธุรกิจ">เจ้าของธุรกิจ</option>
+              <option value="ข้าราชการ">ข้าราชการ</option>
+              <option value="แพทย์">แพทย์</option>
+              <option value="พยาบาล">พยาบาล</option>
+              <option value="วิศวกร">วิศวกร</option>
+              <option value="ครู/อาจารย์">ครู/อาจารย์</option>
+              <option value="ฟรีแลนซ์">ฟรีแลนซ์</option>
+            </select>
+          </div>
+          <div class="form-text">ไม่บังคับ</div>
+        </div>
+
+        <div class="mb-4">
+          <label for="income" class="form-label">รายได้ (บาท)</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-currency-exchange"></i></span>
+            <select class="form-select" id="income" name="income">
+              <option value="">-- เลือกช่วงรายได้ --</option>
+              <option value="10,000-20,000">10,000-20,000</option>
+              <option value="20,001-30,000">20,001-30,000</option>
+              <option value="30,001-40,000">30,001-40,000</option>
+              <option value="40,001-50,000">40,001-50,000</option>
+              <option value="50,001-60,000">50,001-60,000</option>
+              <option value="60,001-70,000">60,001-70,000</option>
+              <option value="70,001-80,000">70,001-80,000</option>
+              <option value="80,001-90,000">80,001-90,000</option>
+              <option value="90,001-100,000">90,001-100,000</option>
+              <option value="มากกว่า 100,000">มากกว่า 100,000</option>
+            </select>
+          </div>
+          <div class="form-text">ระบุรายได้ต่อเดือน (ไม่บังคับ)</div>
+        </div>
+
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('login') }}" class="btn btn-secondary w-100">กลับ</a>
+          <button type="button" class="btn btn-success w-100" onclick="nextStep()">ถัดไป</button>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div id="step2" class="register-box" style="display:none;">
+        <h1 class="title">ตั้งค่าความสนใจ</h1>
+        <div class="subtitle">เลือกตำแหน่งและความสนใจเพื่อช่วยแนะนำคอนโด</div>
+
+        <label class="form-label"><i class="bi bi-geo-alt"></i> ตำแหน่งที่อยู่อาศัย</label> <span class="text-danger">*</span>
+
+        <div id="mapBox" class="mb-3">
+          <div class="map-wrapper">
+            <div id="map"></div>
+
+            <button type="button" class="map-current-btn" onclick="useCurrentLocation()" title="ใช้ตำแหน่งปัจจุบัน">
+              <i class="bi bi-geo-alt-fill"></i>
+            </button>
+
+            <div id="mapOverlayBottom" class="map-overlay-bottom d-none">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                  <h6 class="mb-1"><i class="bi bi-geo-alt-fill text-danger"></i> ตำแหน่งที่เลือก</h6>
+                  <small>ละติจูด: <span id="latDisplay">-</span></small><br>
+                  <small>ลองจิจูด: <span id="lngDisplay">-</span></small>
+                </div>
+                <button type="button" class="btn btn-outline-danger btn-sm ms-2" onclick="clearPin()">ล้าง</button>
+              </div>
+              <button type="button" class="btn btn-success w-100" onclick="confirmPin()">บันทึกตำแหน่ง</button>
+            </div>
+          </div>
+
+          <div class="form-text mt-2">
+          ค้นหาสถานที่จากกล่องค้นหาหรือแตะบนแผนที่เพื่อปักหมุด 
+          </div>
+          {% if errors.get("home") %}
+          <div class="text-danger small mt-1">{{ errors["home"] }}</div>
+          {% endif %}
+
+        <div class="mb-3">
+          <label class="form-label"><i class="bi bi-building"></i> ประเภทห้องที่สนใจ</label>
+          <div class="room-grid">
+            <label class="room-item">
+              <input type="checkbox" class="form-check-input" name="bedroom_prefer" value="Studio">
+              <span>Studio</span>
+            </label>
+            <label class="room-item">
+              <input type="checkbox" class="form-check-input" name="bedroom_prefer" value="1 Bedroom">
+              <span>1 Bedroom</span>
+            </label>
+            <label class="room-item">
+              <input type="checkbox" class="form-check-input" name="bedroom_prefer" value="2 Bedroom">
+              <span>2 Bedroom</span>
+            </label>
+            <label class="room-item">
+              <input type="checkbox" class="form-check-input" name="bedroom_prefer" value="3 Bedroom">
+              <span>3 Bedroom</span>
+            </label>
+            <label class="room-item">
+              <input type="checkbox" class="form-check-input" name="bedroom_prefer" value="4 Bedroom">
+              <span>4 Bedroom</span>
+            </label>
+          </div>
+          <div class="form-text mt-1">เลือกได้มากกว่า 1 ข้อ (ไม่บังคับ)</div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label"><i class="bi bi-basket"></i> ความสนใจ</label>
+          <div class="btn-group w-100 interest-toggle" role="group" aria-label="interest">
+            <input type="radio" class="btn-check" name="prefer_mode" id="interest_buy" value="buy" autocomplete="off">
+            <label class="btn btn-outline-success w-100" for="interest_buy">ซื้อ</label>
+
+            <input type="radio" class="btn-check" name="prefer_mode" id="interest_rent" value="rent" autocomplete="off">
+            <label class="btn btn-outline-success w-100" for="interest_rent">เช่า</label>
+
+            <input type="radio" class="btn-check" name="prefer_mode" id="interest_both" value="both" autocomplete="off" checked>
+            <label class="btn btn-outline-success w-100" for="interest_both">ทั้งสอง</label>
+          </div>
+          <div class="form-text mt-1">ค่าเริ่มต้นคือ ทั้งซื้อและเช่า</div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label"><i class="bi bi-geo"></i> สนใจติดกับ/ใกล้</label>
+          <div class="row g-2">
+            <div class="col-6"><label class="room-item"><input type="checkbox" class="form-check-input" name="prefer_nearby" value="MRT"><span>MRT</span></label></div>
+            <div class="col-6"><label class="room-item"><input type="checkbox" class="form-check-input" name="prefer_nearby" value="BTS"><span>BTS</span></label></div>
+            <div class="col-6"><label class="room-item"><input type="checkbox" class="form-check-input" name="prefer_nearby" value="Shopping Mall"><span>Shopping Mall</span></label></div>
+            <div class="col-6"><label class="room-item"><input type="checkbox" class="form-check-input" name="prefer_nearby" value="Hospital"><span>Hospital</span></label></div>
+            <div class="col-6"><label class="room-item"><input type="checkbox" class="form-check-input" name="prefer_nearby" value="School"><span>School</span></label></div>
+            <div class="col-6"><label class="room-item"><input type="checkbox" class="form-check-input" name="prefer_nearby" value="University"><span>University</span></label></div>
+            <div class="col-6"><label class="room-item"><input type="checkbox" class="form-check-input" name="prefer_nearby" value="Popular Areas"><span>Popular Areas</span></label></div>
+          </div>
+          <div class="form-text mt-1">เลือกได้มากกว่า 1 ข้อ (ไม่บังคับ)</div>
+        </div>
+
+        <input type="hidden" id="home_lat" name="home_lat">
+        <input type="hidden" id="home_lng" name="home_lng">
+        <input type="hidden" id="pin_source" name="pin_source">
+
+        <div class="d-flex gap-2 mt-4">
+          <button type="button" class="btn btn-secondary w-100" onclick="goBack()">กลับ</button>
+          <button type="submit" class="btn btn-success w-100">สร้างบัญชี</button>
+        </div>
+      </div>
+
+    </form>
+  </div>
+
+  <!-- ✅ Toast (มุมขวาบน) -->
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 3000;">
+    <div id="appToast" class="toast border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex align-items-stretch">
+        <div class="toast-body" id="appToastBody"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS -->
+
+  <!-- ================================================== -->
+  <!-- Scripts -->
+  <!-- ================================================== -->
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+  <!-- ✅ Flatpickr JS + Thai locale -->
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/th.js"></script>
+
+  <script>
+    // ✅ Toast helper
+
+    function isValidEmail(email){
+     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((email || "").trim());
+}
+
+
+
+    function showToast(message, variant = "danger") {
+      const toastEl = document.getElementById("appToast");
+      const bodyEl = document.getElementById("appToastBody");
+
+      toastEl.classList.remove("text-bg-danger","text-bg-success","text-bg-warning","text-bg-info","text-bg-secondary");
+      toastEl.classList.add("text-bg-" + variant);
+
+      bodyEl.innerHTML = message;
+
+      const t = bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3500 });
+      t.show();
+    }
+
+    function getVisibleInput(el){
+    // ถ้าเป็น flatpickr + ใช้ altInput => ต้องไปแตะ altInput ที่เห็นจริง
+      if (el && el._flatpickr && el._flatpickr.altInput) return el._flatpickr.altInput;
+      return el;
+    }
+
+    function setInvalid(inputEl, leftElId, isInvalid){
+    const visibleEl = getVisibleInput(inputEl);
+    if(!visibleEl) return;
+
+    visibleEl.classList.toggle("is-invalid", !!isInvalid);
+
+    if(leftElId){
+    const left = document.getElementById(leftElId);
+    if(left) left.classList.toggle("invalid-left", !!isInvalid);
+    }
+  }
+
+    function clearStep1Invalid(){
+      setInvalid(document.getElementById("username"), "left_username", false);
+      setInvalid(document.getElementById("email"), "left_email", false);
+      setInvalid(document.getElementById("gender"), "left_gender", false);
+      setInvalid(document.getElementById("birthdate"), "left_birthdate", false);
+    }
+
+    // ✅ อายุ
+    function getAgeFromBirthdate(birthdate) {
+  if (!birthdate) return null;
+
+  const today = new Date();
+  const birth = new Date(birthdate);
+
+  if (isNaN(birth.getTime())) return null;
+
+  let age = today.getFullYear() - birth.getFullYear();
+  const m = today.getMonth() - birth.getMonth();
+
+  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+    age--;
+  }
+
+  return age;
+}
+
+    function calculateAge() {
+      const birthdate = document.getElementById("birthdate").value;
+
+  if (!birthdate) {
+    document.getElementById("ageDisplay").textContent = "-";
+    return;
+  }
+
+  const age = getAgeFromBirthdate(birthdate);
+
+  if (age === null) {
+    document.getElementById("ageDisplay").textContent = "-";
+    return;
+  }
+
+  if (age < 0) {
+    showToast("วันเกิดไม่ถูกต้อง กรุณาเลือกใหม่", "warning");
+    document.getElementById("ageDisplay").textContent = "-";
+    return;
+  }
+
+  document.getElementById("ageDisplay").textContent = age;
+}
+
+    function togglePassword(fieldId, el) {
+      const input = document.getElementById(fieldId);
+      const icon = el.querySelector("i");
+      if (input.type === "password") {
+        input.type = "text";
+        icon.classList.remove("bi-eye-slash-fill");
+        icon.classList.add("bi-eye-fill");
+      } else {
+        input.type = "password";
+        icon.classList.remove("bi-eye-fill");
+        icon.classList.add("bi-eye-slash-fill");
+      }
+    }
+
+ // =========================
+  // ✅ LIVE CHECK: username/email ซ้ำไหม
+  // =========================
+  const usernameEl = document.getElementById("username");
+  const emailEl = document.getElementById("email");
+
+  const usernameLive = document.getElementById("usernameErrLive");
+  const emailLive = document.getElementById("emailErrLive");
+
+  const leftUsername = document.getElementById("left_username");
+  const leftEmail = document.getElementById("left_email");
+
+  let dupState = { username: false, email: false };
+  let dupTimer = null;
+
+  function setLiveError(inputEl, leftEl, errEl, msg){
+    if(msg){
+      errEl.textContent = msg;
+      errEl.style.display = "block";
+      inputEl.classList.add("is-invalid");
+      if(leftEl) leftEl.classList.add("invalid-left");
+    }else{
+      errEl.textContent = "";
+      errEl.style.display = "none";
+      inputEl.classList.remove("is-invalid");
+      if(leftEl) leftEl.classList.remove("invalid-left");
+    }
+  }
+
+async function checkDupNow(){
+  const u = (usernameEl.value || "").trim();
+  const e = (emailEl.value || "").trim().toLowerCase();
+
+  if(!u && !e){
+    dupState.username = false;
+    dupState.email = false;
+    setLiveError(usernameEl, leftUsername, usernameLive, "");
+    setLiveError(emailEl, leftEmail, emailLive, "");
+    return;
+  }
+
+  if (e && !isValidEmail(e)) {
+    dupState.email = false;
+    setLiveError(emailEl, leftEmail, emailLive, "กรุณากรอกอีเมลให้ถูกต้อง เช่น example@gmail.com");
+  } else {
+    setLiveError(emailEl, leftEmail, emailLive, "");
+  }
+
+  try{
+    const qs = new URLSearchParams();
+    if(u) qs.set("username", u);
+    if(e && isValidEmail(e)) qs.set("email", e);
+
+    if (!qs.toString()) return;
+
+    const res = await fetch(`/api/public/register/check?${qs.toString()}`);
+    if(!res.ok) return;
+
+    const data = await res.json();
+
+    dupState.username = !!data.username_taken;
+    if (e && isValidEmail(e)) {
+      dupState.email = !!data.email_taken;
+    } else {
+      dupState.email = false;
+    }
+
+    setLiveError(
+      usernameEl,
+      leftUsername,
+      usernameLive,
+      dupState.username ? "ชื่อผู้ใช้นี้ถูกใช้งานแล้ว" : ""
+    );
+
+    if (e && !isValidEmail(e)) {
+      setLiveError(emailEl, leftEmail, emailLive, "กรุณากรอกอีเมลให้ถูกต้อง เช่น example@gmail.com");
+    } else {
+      setLiveError(
+        emailEl,
+        leftEmail,
+        emailLive,
+        dupState.email ? "อีเมลนี้ถูกใช้งานแล้ว" : ""
+      );
+    }
+
+  }catch(err){
+    console.error("dup check error:", err);
+  }
+}
+
+  function debounceDup(){
+    clearTimeout(dupTimer);
+    dupTimer = setTimeout(checkDupNow, 300);
+  }
+
+  usernameEl.addEventListener("input", debounceDup);
+  emailEl.addEventListener("input", debounceDup);
+  usernameEl.addEventListener("blur", checkDupNow);
+  emailEl.addEventListener("blur", checkDupNow);
+
+
+
+    // ✅ บังคับตอนกด "ถัดไป" แค่ 4 ช่อง
+    async function nextStep() {
+      clearStep1Invalid();
+
+      // ✅ เช็คซ้ำก่อนจะไป step2
+    await checkDupNow();
+    if (dupState.username || dupState.email) {
+    showToast("<b>Username/Email ซ้ำ</b><br><small>แก้ให้ไม่ซ้ำก่อน ถึงจะไปขั้นถัดไปได้</small>", "danger");
+    if (dupState.username) return document.getElementById("username").focus();
+    if (dupState.email) return document.getElementById("email").focus();
+    return;
+}
+
+      const username = document.getElementById("username").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const gender = document.getElementById("gender").value.trim();
+      const birthday = document.getElementById("birthdate").value; // YYYY-MM-DD
+      const age = getAgeFromBirthdate(birthday)
+      const pw = document.getElementById("password").value;
+      const confirm = document.getElementById("confirm_password").value;
+
+      const missing = [];
+      if (!username) { missing.push("ชื่อผู้ใช้"); setInvalid(document.getElementById("username"), "left_username", true); }
+      if (!email) { missing.push("อีเมล"); setInvalid(document.getElementById("email"), "left_email", true); }
+      if (!gender) { missing.push("เพศ"); setInvalid(document.getElementById("gender"), "left_gender", true); }
+      if (!birthday) { missing.push("วันเกิด"); setInvalid(document.getElementById("birthdate"), "left_birthdate", true); }
+     if (!pw) { missing.push("รหัสรผ่าน"); setInvalid(document.getElementById("password"), "left_password", true); }
+     if (!confirm) { missing.push("ยืนยันรหัสรผ่าน"); setInvalid(document.getElementById("confirm_password"), "left_confirm_password", true); }
+    
+      if (missing.length) {
+        showToast(
+          `<div class="d-flex gap-2">
+             <i class="bi bi-exclamation-triangle-fill"></i>
+             <div><b>กรุณากรอกให้ครบก่อนถัดไป</b><br><small>ขาด: ${missing.join(", ")}</small></div>
+           </div>`,
+          "danger"
+        );
+        if (!username) return document.getElementById("username").focus();
+        if (!email) return document.getElementById("email").focus();
+        if (!pw) return document.getElementById("password").focus();
+        if (!confirm) return document.getElementById("confirm_password").focus();
+        if (!gender) return document.getElementById("gender").focus();
+        if (!birthday) return document.getElementById("birthdate").focus();
+        return;
+      }
+
+      if (!isValidEmail(email)) {
+        setInvalid(document.getElementById("email"), "left_email", true);
+        setLiveError(emailEl, leftEmail, emailLive, "กรุณากรอกอีเมลให้ถูกต้อง เช่น example@gmail.com");
+        showToast(
+          `<div class="d-flex gap-2">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <div><b>อีเมลไม่ถูกต้อง</b><br><small>กรุณากรอกอีเมลให้ถูกต้อง เช่น example@gmail.com</small></div>
+          </div>`,
+          "danger"
+        );
+        document.getElementById("email").focus();
+        return;
+      }
+
+
+
+
+      if (pw.length < 8) {
+    showToast("<b>รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร</b>", "warning");
+    document.getElementById("password").focus();
+    return;
+  }
+      if(pw !== confirm){
+      showToast("<b>รหัสรผ่านไม่ตรงกัน<b><br><b>กรุณาตรวจสอบใหม่ให้ถูกต้อง<b>");
+    document.getElementById("password").focus();
+    return;
+      }
+
+      if(age<18){
+        showToast("<b>อายุไม่ถึง 18 ปี</b>", "warning")
+        document.getElementById("birthdate").focus();
+        return;
+      }
+
+      
+      
+
+
+      document.getElementById("step1").style.display = "none";
+      document.getElementById("step2").style.display = "block";
+      initMapIfNeeded();
+
+      showToast(
+        `<div class="d-flex gap-2">
+           <i class="bi bi-check-circle-fill"></i>
+           <div><b>ผ่านแล้ว</b><br><small>ไปตั้งค่าความสนใจได้เลย</small></div>
+         </div>`,
+        "success"
+      );
+    }
+
+    function goBack() {
+      document.getElementById("step2").style.display = "none";
+      document.getElementById("step1").style.display = "block";
+    }
+
+    // เช็คว่าได้ทำการกรอกที่บังคับยัง
+    function validateBeforeSubmit() {
+      const email = document.getElementById("email").value.trim();
+      const homeLat = document.getElementById("home_lat").value.trim();
+      const homeLng = document.getElementById("home_lng").value.trim();
+
+      if (!isValidEmail(email)) {
+        setInvalid(document.getElementById("email"), "left_email", true);
+        setLiveError(emailEl, leftEmail, emailLive, "กรุณากรอกอีเมลให้ถูกต้อง เช่น example@gmail.com");
+        showToast("<b>กรุณากรอกอีเมลให้ถูกต้อง เช่น example@gmail.com</b>", "danger");
+        goBack();
+        document.getElementById("email").focus();
+        return false;
+      }
+      if (!homeLat || !homeLng) {
+          showToast("<b>กรุณาเลือกตำแหน่งจากแผนที่ก่อนสร้างบัญชี</b>", "danger");
+          return false;
+      }
+
+      const pw = document.getElementById("password").value;
+      const confirm = document.getElementById("confirm_password").value;
+
+      if (!pw || !confirm) {
+        showToast("<b>กรุณากรอกรหัสผ่านและยืนยันรหัสผ่าน</b>", "danger");
+        goBack();
+        document.getElementById("password").focus();
+        return false;
+      }
+      if (pw !== confirm) {
+        showToast("<b>รหัสผ่านไม่ตรงกัน</b><br><small>กรุณาตรวจสอบอีกครั้ง</small>", "danger");
+        goBack();
+        document.getElementById("confirm_password").focus();
+        return false;
+      }
+      if (pw.length < 8) {
+        showToast("<b>รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร</b>", "warning");
+        goBack();
+        document.getElementById("password").focus();
+        return false;
+      }
+      
+      return true;
+    }
+
+    // Map (ไม่บังคับ)
+    let mapInstance = null;
+    let mapMarker = null;
+
+    function initMapIfNeeded() {
+      if (mapInstance) return;
+
+      const defaultLat = 13.7563;
+      const defaultLng = 100.5018;
+
+      mapInstance = L.map("map").setView([defaultLat, defaultLng], 11);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(mapInstance);
+
+      L.Control.geocoder({
+        defaultMarkGeocode: false,
+        placeholder: "ค้นหาสถานที่..."
+      })
+      .on("markgeocode", function(e) {
+        const latlng = e.geocode.center;
+        mapInstance.setView(latlng, 15);
+        if (mapMarker) mapMarker.setLatLng(latlng);
+        else mapMarker = L.marker(latlng).addTo(mapInstance);
+        setPin(latlng.lat, latlng.lng, "manual");
+      })
+      .addTo(mapInstance);
+
+      mapInstance.on("click", function(e) {
+        const lat = e.latlng.lat;
+        const lng = e.latlng.lng;
+        if (mapMarker) mapMarker.setLatLng(e.latlng);
+        else mapMarker = L.marker(e.latlng).addTo(mapInstance);
+        setPin(lat, lng, "manual");
+      });
+    }
+
+    function useCurrentLocation() {
+      if (!navigator.geolocation) {
+        showToast("เบราว์เซอร์ของคุณไม่รองรับการระบุตำแหน่ง", "warning");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        function(position) {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+
+          if (mapInstance) {
+            mapInstance.setView([lat, lng], 14);
+            if (mapMarker) mapMarker.setLatLng([lat, lng]);
+            else mapMarker = L.marker([lat, lng]).addTo(mapInstance);
+          }
+          setPin(lat, lng, "current");
+        },
+        function(error) {
+          showToast("ไม่สามารถดึงตำแหน่งปัจจุบันได้: " + error.message, "warning");
+        }
+      );
+    }
+
+    function setPin(lat, lng, source) {
+      document.getElementById("home_lat").value = lat.toFixed(6);
+      document.getElementById("home_lng").value = lng.toFixed(6);
+      document.getElementById("pin_source").value = source;
+
+      document.getElementById("latDisplay").textContent = lat.toFixed(6);
+      document.getElementById("lngDisplay").textContent = lng.toFixed(6);
+      document.getElementById("mapOverlayBottom").classList.remove("d-none");
+    }
+
+    function clearPin() {
+      document.getElementById("home_lat").value = "";
+      document.getElementById("home_lng").value = "";
+      document.getElementById("pin_source").value = "";
+
+      document.getElementById("latDisplay").textContent = "-";
+      document.getElementById("lngDisplay").textContent = "-";
+      document.getElementById("mapOverlayBottom").classList.add("d-none");
+
+      if (mapInstance && mapMarker) {
+        mapInstance.removeLayer(mapMarker);
+        mapMarker = null;
+      }
+      showToast("ล้างตำแหน่งแล้ว", "info");
+    }
+
+    function confirmPin() {
+      showToast(
+        `<div class="d-flex gap-2">
+           <i class="bi bi-check-circle-fill"></i>
+           <div><b>บันทึกตำแหน่งแล้ว</b><br><small>ตำแหน่งนี้ใช้ช่วยแนะนำคอนโด</small></div>
+         </div>`,
+        "success"
+      );
+    }
+
+    // ✅ Flatpickr init (สำคัญ: ส่งค่าเข้า DB เป็น YYYY-MM-DD เหมือนเดิม)
+    document.addEventListener("DOMContentLoaded", function () {
+      if (window.flatpickr) {
+        flatpickr.localize(flatpickr.l10ns.th);
+
+        flatpickr("#birthdate", {
+          dateFormat: "Y-m-d",  // ✅ ค่าที่ส่งไป backend/DB
+          altInput: true,       // ✅ ช่องแสดงผลสวย
+          altFormat: "d/m/Y",
+          altInputClass: "form-control",   // ✅ ที่ผู้ใช้เห็น
+          allowInput: false,
+          maxDate: "today",
+          disableMobile: true,
+          onChange: function() {
+            calculateAge();
+            clearStep1Invalid();
+          }
+        });
+      }
+
+      // ล้างเส้นแดงตอนพิมพ์/เปลี่ยนค่า
+      ["username","email","gender"].forEach(id=>{
+        const el = document.getElementById(id);
+        if(!el) return;
+        el.addEventListener("input", clearStep1Invalid);
+        el.addEventListener("change", clearStep1Invalid);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<!-- Template: map.html | formatted for readability (no behavior changes) -->
+
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ดูโครงการบนแผนที่</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500&display=swap" rel="stylesheet">
+  <!-- ✅ ให้เหมือน home (ถ้าต้องการไอคอน) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- ================================================== -->
+  <!-- Scripts -->
+  <!-- ================================================== -->
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+
+  <!-- ================================================== -->
+  <!-- Page Styles -->
+  <!-- ================================================== -->
+
+  <style>
+    body { font-family:'Prompt',sans-serif; background:#f6f7fb; }
+
+    /* ✅ Navbar แบบ home */
+    .navbar { background:#fff; box-shadow:0 2px 4px rgba(0,0,0,.1); }
+    .navbar .nav-link { color:#333; font-weight:500; text-align:center; line-height:1.1; }
+
+    .wrap { max-width: 1120px; margin: 18px auto 70px; }
+
+    .cardx{
+      border:0;
+      border-radius:16px;
+      box-shadow:0 10px 22px rgba(0,0,0,.06);
+      background:#fff;
+    }
+
+    #map { height: 72vh; min-height: 520px; border-radius: 14px; overflow:hidden; }
+
+    .btn-round{ border-radius: 999px; }
+    .chip-soft{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:7px 12px;
+      border-radius:999px;
+      background:#f2f4ff;
+      border:1px solid rgba(13,110,253,.18);
+      color:#1f3b86;
+      font-size:.9rem;
+      white-space:nowrap;
+    }
+    .muted{ color:#6c757d; }
+
+    /* ✅ ปุ่มโหมด dropdown ให้เข้าธีมเว็บ */
+    .mode-btn{
+      background:#fff;
+      border:1px solid rgba(0,0,0,.12);
+      height:44px;
+      border-radius:999px;
+      padding:0 14px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      font-weight:500;
+      color:#1e1e1e;
+      box-shadow:0 10px 22px rgba(0,0,0,.06);
+      transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+      white-space:nowrap;
+    }
+    .mode-btn:hover{
+      border-color: rgba(0,0,0,.18);
+      box-shadow:0 14px 26px rgba(0,0,0,.10);
+      transform: translateY(-1px);
+    }
+    .mode-btn:focus{
+      outline:0;
+      border-color:#86b7fe;
+      box-shadow:0 0 0 .25rem rgba(13,110,253,.15), 0 14px 26px rgba(0,0,0,.10);
+    }
+    .mode-btn::after{ margin-left: 6px; }
+
+    .dropdown-menu.soft-menu{
+      border-radius:14px;
+      border:1px solid rgba(0,0,0,.10);
+      box-shadow:0 18px 40px rgba(0,0,0,.12);
+      padding:8px;
+    }
+    .dropdown-menu.soft-menu .dropdown-item{
+      border-radius:10px;
+      padding:10px 12px;
+      font-weight:500;
+    }
+    .dropdown-menu.soft-menu .dropdown-item:hover{
+      background:#f6f7fb;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ✅ Logout Confirm Modal (แบบ home) -->
+
+<!-- ================================================== -->
+<!-- Modal: logoutModal -->
+<!-- ================================================== -->
+
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+
+  <!-- ================================================== -->
+  <!-- Modal: modal -->
+  <!-- ================================================== -->
+
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:18px; overflow:hidden;">
+      <div class="modal-header" style="border-bottom:1px solid #e5e7eb;">
+        <h5 class="modal-title" id="logoutModalLabel" style="font-weight:600;">
+          ยืนยันการออกจากระบบ
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+
+      <!-- ================================================== -->
+      <!-- Modal: modal -->
+      <!-- ================================================== -->
+
+      <div class="modal-body" style="color:#374151;">
+        ต้องการออกจากระบบใช่ไหม?
+      </div>
+
+      <div class="modal-footer" style="border-top:1px solid #e5e7eb;">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius:14px;">
+          ยกเลิก
+        </button>
+
+        <a href="{{ url_for('logout') }}" class="btn btn-success"
+           style="border:none;border-radius:14px;background:#118C4F;">
+          ออกจากระบบ
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ Navbar แบบ home -->
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container d-flex justify-content-between align-items-center">
+
+    <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('home') }}">
+      <img src="{{ url_for('static', filename='image/Logo.png') }}" alt="Logo" style="height:60px;">
+      <span class="fs-4 text-primary ms-2"></span>
+    </a>
+
+    <ul class="navbar-nav d-flex flex-row gap-4">
+      <li class="nav-item">
+        <a class="nav-link" href="{{ url_for('home') }}">🏠<br>หน้าเเรก</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-center" href="{{ url_for('listings_page') }}">📣<br>ประกาศ</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-center" href="{{ url_for('wishlist_page') }}">💖<br>Wishlist</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-center" href="{{ url_for('my_listings') }}">📂<br>รายการของฉัน</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="{{ url_for('profile') }}">👤<br>โปรไฟล์</a>
+      </li>
+    </ul>
+
+    <div class="d-flex align-items-center gap-3">
+      <span class="fw-semibold">{{ session.get('user_name','') }}</span>
+
+      <a href="#" class="btn btn-outline-danger"
+         data-bs-toggle="modal" data-bs-target="#logoutModal">
+        ออกจากระบบ
+      </a>
+    </div>
+
+  </div>
+</nav>
+
+
+<!-- ================================================== -->
+<!-- Main Content -->
+<!-- ================================================== -->
+
+<div class="wrap">
+
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+      <div class="h4 mb-1">แผนที่โครงการคอนโด</div>
+      <div class="muted">เลือกดู “ทั้งหมด” หรือ “ใกล้พิกัดที่สนใจ”</div>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap align-items-center">
+      <a href="{{ url_for('home') }}" class="btn btn-light btn-round">← กลับ</a>
+
+      <!-- ✅ โหมด: ปุ่มเดียว (dropdown) เข้าธีม -->
+      <div class="dropdown">
+        <button class="mode-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <span aria-hidden="true">🧭</span>
+          {% if mode == 'near' %}
+            ใกล้พิกัดที่สนใจ ({{ km }} กม.)
+          {% else %}
+            ดูทั้งหมดบนแผนที่
+          {% endif %}
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-end soft-menu">
+          <li><a class="dropdown-item" href="{{ url_for('map_page', mode='near', km=3) }}">ใกล้พิกัด (3 กม.)</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('map_page', mode='near', km=5) }}">ใกล้พิกัด (5 กม.)</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('map_page', mode='near', km=10) }}">ใกล้พิกัด (10 กม.)</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="{{ url_for('map_page', mode='all', km=km) }}">ดูทั้งหมด</a></li>
+        </ul>
+      </div>
+
+      <span class="chip-soft" id="statusChip">กำลังโหลด...</span>
+    </div>
+  </div>
+
+  <div class="cardx p-3 p-md-4">
+    <div id="map"></div>
+    <div class="muted mt-2" id="hintText"></div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // รับค่าจาก backend เข้ามาใน JS
+  const MODE = "{{ mode }}";
+  const KM = Number("{{ km }}");
+
+  const statusChip = document.getElementById("statusChip");
+  const hintText = document.getElementById("hintText");
+
+  // default view Bangkok
+  const map = L.map("map").setView([13.7563, 100.5018], 12);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(map);
+
+  const markers = [];
+  let homeMarker = null;
+  let homeCircle = null;
+
+  // ฟังก์ชันล้าง marker เก่า ไม่ให้หมุดเก่าซ้อนกับหมุดใหม่ เวลาโหลด
+  function clearLayers(){
+    markers.forEach(m => map.removeLayer(m));
+    markers.length = 0;
+    if(homeMarker) { map.removeLayer(homeMarker); homeMarker = null; }
+    if(homeCircle) { map.removeLayer(homeCircle); homeCircle = null; }
+  }
+
+  async function loadMap(){
+    clearLayers();
+    statusChip.textContent = "กำลังโหลด...";
+    hintText.textContent = "";
+
+    const res = await fetch(`/api/projects/map?mode=${encodeURIComponent(MODE)}&km=${encodeURIComponent(KM)}`);
+    const data = await res.json();
+
+    if(data.error){
+      statusChip.textContent = "โหลดไม่สำเร็จ";
+      hintText.textContent = data.error;
+      return;
+    }
+  // แยกข้อมูลที่ backend ส่งมา
+    const projects = data.projects || [];
+    const home = data.home || null;
+
+    // ✅ ทำพิกัดผู้ใช้เป็น “สีแดง” ด้วย circleMarker
+    if(home){
+      homeMarker = L.circleMarker([home.lat, home.lng], {
+        radius: 9,
+        color: "#dc3545",
+        weight: 3,
+        fillColor: "#dc3545",
+        fillOpacity: 0.9
+      }).addTo(map).bindPopup("📍 พิกัดที่สนใจของคุณ");
+
+      if(MODE === "near"){
+        homeCircle = L.circle([home.lat, home.lng], {
+          radius: KM * 1000, //เพราะ Leaflet ใช้หน่วยเป็นเมตร
+          color: "#dc3545",
+          weight: 2,
+          fillColor: "#dc3545",
+          fillOpacity: 0.08
+        }).addTo(map);
+      }
+    }
+
+    if(MODE === "near"){
+      statusChip.textContent = `ใกล้พิกัดที่สนใจ (${KM} กม.) • พบ ${projects.length} โครงการ`;
+    }else{
+      statusChip.textContent = `ทั้งหมด • พบ ${projects.length} โครงการ`;
+    }
+
+    if(projects.length === 0){
+      hintText.textContent = "ไม่พบโครงการตามเงื่อนไข";
+      if(home) map.setView([home.lat, home.lng], 13);
+      return;
+    }
+    
+// ตัวแปรนี้เอาไว้เก็บพิกัดทั้งหมดที่ต้องการให้แผนที่ซูมครอบ
+    const bounds = [];
+
+// วนสร้าง marker ของแต่ละโครงการ
+    projects.forEach(p => {
+      const lat = Number(p.p_lat);
+      const lng = Number(p.p_lng);
+      // ถ้าพิกัดไม่ใช่ตัวเลข ก็ข้ามโครงการนั้น
+      if(!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+
+      // มี distance_km ก็สร้างข้อความระยะทาง
+      const distText = (p.distance_km !== null && p.distance_km !== undefined)
+        ? ` • 📏 ${p.distance_km} กม.`
+        : "";
+
+      const popup = `
+        <div style="font-family:Prompt,sans-serif;">
+          <div style="font-weight:600;">${p.name || ""}</div>
+          <div style="color:#6c757d;">📍 ${p.district || "-"}${distText}</div>
+          <div style="margin-top:8px;">
+            <a href="/project/${p.project_id}" class="btn btn-sm btn-primary" style="border-radius:999px;">ดูรายละเอียด</a>
+          </div>
+        </div>
+      `;
+        // ปักลงเเผนที่ + pop
+      const m = L.marker([lat, lng]).addTo(map).bindPopup(popup);
+
+      // เก็บ marker นี้ไว้ใน array ทำไว้เพื่อภายหลังจะได้ลบหมุดทั้งหมดง่าย ๆ ใน clearLayers()
+      markers.push(m);
+      
+      bounds.push([lat, lng]);
+      // bounds คือ array เก็บพิกัดทุกจุดที่อยากให้แผนที่มองเห็น
+    });
+
+    if(home) bounds.push([home.lat, home.lng]);
+    if(bounds.length) map.fitBounds(bounds, { padding: [40, 40] });
+     //map.fitBounds(bounds)คือสั่งให้แผนที่ ปรับมุมมองอัตโนมัติเพื่อให้ทุกพิกัดใน bounds อยู่ในหน้าจอ
+
+    hintText.textContent = (MODE === "near")
+      ? "แสดงเฉพาะโครงการในรัศมีที่กำหนดจากพิกัดที่ผู้ใช้สนใจ"
+      : "แสดงทุกโครงการที่มีพิกัดในฐานข้อมูล";
+  }
+
+  loadMap();
+</script>
+
+</body>
+</html>

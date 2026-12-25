@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>รายละเอียดประกาศ</title>
+
+  <!-- ================================================== -->
+  <!-- Vendor CSS -->
+  <!-- ================================================== -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- ================================================== -->
+  <!-- Page Styles -->
+  <!-- ================================================== -->
+  <style>
+    body { font-family: 'Prompt', sans-serif; background: #f6f7fb; }
+
+    /* =========================
+       NAVBAR
+    ========================= */
+    .navbar { background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.1); }
+    .navbar .nav-link {
+      color: #333;
+      font-weight: 500;
+      text-align: center;
+      line-height: 1.1;
+      padding: 8px 12px;
+      border-radius: 12px;
+      transition: background .15s ease, transform .15s ease;
+    }
+    .navbar .nav-link:hover { background: #f6f7fb; }
+    .navbar .nav-link.active {
+      color: #111;
+      font-weight: 700;
+      background: #f3f4f6;
+    }
+
+    /* =========================
+       LAYOUT / COMMON
+    ========================= */
+    .wrap { max-width: 1100px; margin: 18px auto 80px; padding: 0 12px; }
+    .cardx {
+      background: #fff;
+      border-radius: 18px;
+      border: 1px solid rgba(0,0,0,.06);
+      box-shadow: 0 10px 30px rgba(0,0,0,.06);
+    }
+    .cardy {
+      border: 0;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 10px 22px rgba(0,0,0,.06);
+      transition: transform .15s ease, box-shadow .15s ease;
+      height: 100%;
+    }
+    .cardy:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(0,0,0,.10); }
+    .muted { color: #6c757d; }
+    .badge-pill { border-radius: 999px; padding: 6px 10px; font-weight: 600; }
+    .btn-round { border-radius: 12px; }
+
+    /* =========================
+       IMAGE AREA
+    ========================= */
+    .cover {
+      width: 100%;
+      height: 420px;
+      object-fit: cover;
+      border-radius: 16px;
+      background: #eee;
+      display: block;
+    }
+    .thumb {
+      width: 120px;
+      height: 84px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid rgba(0,0,0,.10);
+      cursor: pointer;
+      transition: transform .12s ease, border-color .12s ease;
+    }
+    .thumb:hover { transform: translateY(-1px); border-color: #cbd5e1; }
+    .thumb.active { border: 2px solid #111827; }
+
+    .cover2 {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      display: block;
+      background: #eee;
+    }
+
+    /* =========================
+       MAP
+    ========================= */
+    #map {
+      height: 320px;
+      border-radius: 16px;
+      border: 1px solid rgba(0,0,0,.08);
+      overflow: hidden;
+    }
+
+    /* =========================
+       SIMILAR LISTINGS SLIDER
+    ========================= */
+    .sim-wrap {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 10px 4px 4px;
+      scroll-behavior: smooth;
+    }
+    .sim-wrap::-webkit-scrollbar { height: 10px; }
+    .sim-wrap::-webkit-scrollbar-thumb { background: #cfd4da; border-radius: 999px; }
+    .sim-card {
+      min-width: 280px;
+      max-width: 280px;
+      flex: 0 0 auto;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+    }
+
+    /* =========================
+       WISHLIST HEART UI
+    ========================= */
+    .cover-box { position: relative; }
+    .cover-actions {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 10px;
+      z-index: 5;
+    }
+    .heart-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,0,0,.10);
+      background: rgba(255,255,255,.94);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(0,0,0,.10);
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      padding: 0;
+    }
+    .heart-btn:hover {
+      background: rgba(255,255,255,1);
+      border-color: rgba(0,0,0,.14);
+      transform: translateY(-1px);
+    }
+    .heart-btn i { font-size: 20px; line-height: 1; }
+    .heart-btn:not(.saved) i { color: #6b7280; }
+    .heart-btn.saved {
+      background: rgba(255,240,243,.96);
+      border-color: #fecdd3;
+    }
+    .heart-btn.saved i { color: #e11d48; }
+    .sim-media { position: relative; }
+    .sim-heart {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 3;
+      width: 40px;
+      height: 40px;
+    }
+    .sim-heart i { font-size: 18px; }
+
+    @media (max-width: 576px) {
+      .cover { height: 320px; }
+      .sim-card { min-width: 250px; max-width: 250px; }
+      .heart-btn { width: 42px; height: 42px; }
+    }
+  </style>
+</head>
+<body>
+{% set fallback = url_for('static', filename='image/no-image.jpg') %}
+
+  <!-- ================================================== -->
+  <!-- Logout Modal -->
+  <!-- ================================================== -->
+  <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius:18px; overflow:hidden;">
+        <div class="modal-header" style="border-bottom:1px solid #e5e7eb;">
+          <h5 class="modal-title" id="logoutModalLabel" style="font-weight:600;">ยืนยันการออกจากระบบ</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" style="color:#374151;">ต้องการออกจากระบบใช่ไหม?</div>
+        <div class="modal-footer" style="border-top:1px solid #e5e7eb;">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius:14px;">ยกเลิก</button>
+          <a href="{{ url_for('logout') }}" class="btn btn-success" style="border:none;border-radius:14px;background:#118C4F;">ออกจากระบบ</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- Navbar -->
+  <!-- ================================================== -->
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container d-flex justify-content-between align-items-center">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('home') }}">
+        <img src="{{ url_for('static', filename='image/Logo.png') }}" alt="Logo" style="height:60px;">
+        <span class="fs-4 ms-2"></span>
+      </a>
+
+      <ul class="navbar-nav d-flex flex-row gap-4">
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}">🏠<br>หน้าเเรก</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-center {% if request.endpoint == 'listings_page' or request.path.startswith('/listings') or request.path.startswith('/listing') %}active{% endif %}"
+             href="{{ url_for('listings_page') }}">📣<br>ประกาศ</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint in ['recommend_page','recommend'] or request.path.startswith('/recommend') %}active{% endif %}"
+             href="{{ url_for('recommend_page') }}">✨<br>Recommend</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'wishlist_page' or request.path.startswith('/wishlist') %}active{% endif %}"
+             href="{{ url_for('wishlist_page') }}">💖<br>Wishlist</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-center {% if request.endpoint == 'my_listings' or request.path.startswith('/my/listings') %}active{% endif %}"
+             href="{{ url_for('my_listings') }}">📂<br>รายการของฉัน</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.path.startswith('/profile') or request.endpoint == 'profile' %}active{% endif %}"
+             href="{{ url_for('profile') }}">👤<br>โปรไฟล์</a>
+        </li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-3">
+        <span class="fw-semibold">{{ session.get('user_name','') }}</span>
+        <a href="#" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#logoutModal">ออกจากระบบ</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================================================== -->
+  <!-- Page Toast -->
+  <!-- ================================================== -->
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 3000;">
+    <div class="toast align-items-center text-bg-dark border-0 shadow-sm" id="saveToast"
+         role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="1800">
+      <div class="d-flex">
+        <div class="toast-body fw-semibold" id="saveToastMsg">บันทึกแล้ว</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- Page Content -->
+  <!-- ================================================== -->
+  <div class="wrap">
+
+    <!-- =========================
+         Page Header
+    ========================= -->
+    <div class="d-flex align-items-center justify-content-between mb-3">
+      <div>
+        <h4 class="mb-0">รายละเอียดประกาศ</h4>
+        <div class="muted small">#{{ listing.listing_id }} • {{ listing.project_name }}</div>
+      </div>
+      <a href="{{ url_for('listings_page') }}" class="btn btn-outline-secondary" style="border-radius:14px;">
+        <i class="bi bi-arrow-left"></i> กลับหน้าประกาศ
+      </a>
+    </div>
+
+    <!-- =========================
+         Main Listing Card
+    ========================= -->
+    <div class="cardx p-3">
+
+      <!-- Main Cover + Wishlist -->
+
+       <!-- ปุ่มนี้เอาไว้กดบันทึกหรือยกเลิกบันทึก wishlist -->
+      <div class="cover-box mb-3">
+        <div class="cover-actions">
+          <button type="button"
+                  class="heart-btn {% if is_saved %}saved{% endif %}"
+                  id="saveBtn"
+                  data-listing-id="{{ listing.listing_id }}"
+                  aria-label="บันทึกประกาศ">
+            <i class="bi {% if is_saved %}bi-heart-fill{% else %}bi-heart{% endif %}" id="saveIcon"></i>
+          </button>
+        </div>
+
+        <!-- ถ้ามีรูปแรกใน images ก็ใช้รูปนั้น -->
+        {% if images and images|length > 0 and images[0].image_url %}
+          <img id="mainCover" class="cover"
+               src="{{ images[0].image_url }}"
+               onerror="this.onerror=null;this.src='{{ fallback }}';"
+               alt="cover">
+        {% else %}
+          <img id="mainCover" class="cover"
+               src="{{ fallback }}"
+               onerror="this.onerror=null;this.src='{{ fallback }}';"
+               alt="cover">
+        {% endif %}
+      </div>
+
+      <!-- Thumbnails -->
+      {% if images and images|length > 0 %}
+        <div class="d-flex flex-wrap gap-2 mb-2">
+          {% for im in images %}
+            <img class="thumb {% if loop.index0 == 0 %}active{% endif %}"
+                 src="{{ im.image_url }}"
+                 data-full="{{ im.image_url }}"
+                 onerror="this.onerror=null;this.src='{{ fallback }}';"
+                 alt="img">
+          {% endfor %}
+        </div>
+        {% if images|length > 1 %}
+          <div class="muted small">แตะรูปด้านล่างเพื่อดูรูปขนาดใหญ่</div>
+        {% endif %}
+      {% endif %}
+
+      <!-- Listing Header Info -->
+      <div class="d-flex align-items-start justify-content-between gap-3 mt-3">
+        <div>
+          <div class="fs-5 fw-semibold">{{ listing.project_name }}</div>
+          <div class="muted mt-1"><i class="bi bi-geo-alt"></i> {{ listing.district or '-' }}</div>
+          <div class="muted mt-1"><i class="bi bi-person"></i> ผู้ลงประกาศ: {{ listing.owner_name or '-' }}</div>
+        </div>
+
+        <div class="text-end">
+          {% if listing.listing_type == 'sale' %}
+            <span class="badge text-bg-success badge-pill">ขาย</span>
+          {% else %}
+            <span class="badge text-bg-primary badge-pill">เช่า</span>
+          {% endif %}
+
+          <!-- เพื่อ format ราคาให้อ่านง่าย เช่นมี comma คั่นหลักพัน -->
+          <div class="fs-4 fw-bold mt-2"> 
+            ฿ {{ "{:,.0f}".format(listing.price|float) }} 
+            {% if listing.listing_type == 'rent' %}
+              <span class="muted fs-6 fw-normal">/เดือน</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <hr>
+
+      <!-- Listing Details -->
+      <div class="row g-3">
+        <div class="col-12 col-md-4">
+          <div class="fw-semibold">ห้อง</div>
+          <div class="muted">{{ listing.room_type or '-' }}</div>
+        </div>
+        <div class="col-6 col-md-4">
+          <div class="fw-semibold">ห้องนอน</div>
+          <div class="muted">{{ listing.bedrooms if listing.bedrooms is not none else '-' }}</div>
+        </div>
+        <div class="col-6 col-md-4">
+          <div class="fw-semibold">ห้องน้ำ</div>
+          <div class="muted">{{ listing.bathroom if listing.bathroom is not none else '-' }}</div>
+        </div>
+        <div class="col-12 col-md-4">
+          <div class="fw-semibold">ขนาด</div>
+          <div class="muted">{% if listing.size_sqm is not none %}{{ listing.size_sqm }} ตร.ม.{% else %}-{% endif %}</div>
+        </div>
+        <div class="col-12">
+          <div class="fw-semibold">รายละเอียด</div>
+          <div class="muted">{{ listing.description or '-' }}</div>
+        </div>
+      </div>
+
+      <!-- Map Section -->
+       <!-- เปิดตำแหน่งใน Google Maps ได้ -->
+      <hr class="my-4">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div class="fw-semibold"><i class="bi bi-map"></i> แผนที่โครงการ</div>
+        {% if listing.p_lat and listing.p_lng %}
+          <a class="btn btn-outline-dark btn-sm" style="border-radius:12px;"
+             target="_blank"
+             href="https://www.google.com/maps?q={{ listing.p_lat }},{{ listing.p_lng }}">
+            เปิดใน Google Maps
+          </a>
+        {% endif %}
+      </div>
+
+
+      {% if listing.p_lat and listing.p_lng %}
+        <div id="map"></div>
+        <div class="muted small mt-2">พิกัด: {{ listing.p_lat }}, {{ listing.p_lng }}</div>
+      {% else %}
+        <div class="p-3 rounded-4 border bg-light text-muted">
+          ยังไม่มีพิกัดของโครงการ (p_lat / p_lng) จึงไม่สามารถแสดงแผนที่ได้
+        </div>
+      {% endif %}
+
+      <div class="d-flex gap-2 mt-4">
+        <a class="btn btn-outline-dark" style="border-radius:14px;" href="{{ url_for('project_detail', project_id=listing.project_id) }}">
+          ดูหน้าโครงการ
+        </a>
+      </div>
+    </div>
+
+    <!-- =========================
+         Other Listings in Project
+    ========================= -->
+    <div class="mt-4">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <div>
+          <div class="fw-semibold fs-5">ประกาศอื่น ๆ ในโครงการนี้</div>
+          <div class="muted small">ประกาศที่อยู่ในโครงการเดียวกัน</div>
+        </div>
+
+        <!-- เช็กก่อนว่า similars มีข้อมูลไหม -->
+        {% if similars and similars|length > 0 %}
+        <!-- ส่วนนี้คือปุ่มเลื่อน slider -->
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="simPrev" style="border-radius:12px;">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="simNext" style="border-radius:12px;">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if similars and similars|length > 0 %}
+        <div class="sim-wrap" id="simWrap">
+          <!-- วนลูปสร้างการ์ดทีละใบ -->
+          {% for s in similars %}
+            <a class="cardy sim-card" href="{{ url_for('listing_detail', listing_id=s.listing_id) }}">
+              <div class="sim-media">
+                <button type="button"
+                        class="heart-btn sim-heart {% if s.is_saved %}saved{% endif %}"
+                        data-wl-btn="1"
+                        data-listing-id="{{ s.listing_id }}"
+                        aria-label="บันทึกประกาศ">
+                  <i class="bi {% if s.is_saved %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                </button>
+
+                <img class="cover2"
+                     src="{{ s.card_image or fallback }}"
+                     onerror="this.onerror=null;this.src='{{ fallback }}';"
+                     alt="cover">
+              </div>
+
+              <div class="p-3">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <div class="fw-semibold text-dark text-truncate" style="max-width:180px;">{{ s.project_name }}</div>
+                  {% if s.listing_type == 'sale' %}
+                    <span class="badge text-bg-success badge-pill">ขาย</span>
+                  {% else %}
+                    <span class="badge text-bg-primary badge-pill">เช่า</span>
+                  {% endif %}
+                </div>
+
+                <div class="muted mt-1"><i class="bi bi-person"></i> ผู้ลงประกาศ: {{ s.owner_name or '-' }}</div>
+                <div class="muted mt-1"><i class="bi bi-geo-alt"></i> {{ s.district or '-' }}</div>
+
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                  <div class="fw-bold text-dark">
+                    ฿ {{ "{:,.0f}".format(s.price|float) }}
+                    {% if s.listing_type == 'rent' %}
+                      <span class="muted fw-normal">/เดือน</span>
+                    {% endif %}
+                  </div>
+
+                  <div class="muted">
+                    🛏️ {{ s.bedrooms if s.bedrooms is not none else '-' }}
+                    • 🛁 {{ s.bathroom if s.bathroom is not none else '-' }}
+                  </div>
+                </div>
+
+                <div class="muted mt-2">
+                  ห้อง: {{ s.room_type or '-' }}
+                  {% if s.size_sqm is not none %} • {{ s.size_sqm }} ตร.ม.{% endif %}
+                </div>
+
+                <div class="d-grid mt-3">
+                  <span class="btn btn-outline-dark btn-round">ดูรายละเอียด</span>
+                </div>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="p-3 rounded-4 border bg-light text-muted">ยังไม่มีประกาศอื่นในโครงการนี้</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- Vendor JS -->
+  <!-- ================================================== -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- ================================================== -->
+  <!-- Page Script -->
+  <!-- ================================================== -->
+  <script>
+    // =============================
+    // THUMBNAILS
+    // =============================
+
+
+    const mainCover = document.getElementById("mainCover");
+
+    // หา thumbnail ทุกรูป แล้วผูก event click
+    document.querySelectorAll(".thumb").forEach(th => {
+      th.addEventListener("click", () => {
+        const url = th.getAttribute("data-full");
+        // ถ้ามี url และมีรูปหลัก
+        if (url && mainCover) {
+          // เปลี่ยน src ของรูปหลักให้เป็นรูปที่กด
+          mainCover.src = url;
+          document.querySelectorAll(".thumb").forEach(x => x.classList.remove("active"));
+          // ใส่ active ให้รูปที่กดล่าสุด
+          th.classList.add("active");
+        }
+      });
+    });
+
+    // =============================
+    // MAP
+    // =============================
+      // สร้างเเผนที่
+    {% if listing.p_lat and listing.p_lng %}
+      const lat = parseFloat("{{ listing.p_lat }}");
+      const lng = parseFloat("{{ listing.p_lng }}");
+
+      const map = L.map('map', { scrollWheelZoom: false }).setView([lat, lng], 15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
+
+      L.marker([lat, lng]).addTo(map)
+        .bindPopup(`<b>{{ listing.project_name }}</b><br>{{ listing.district or '' }}`)
+        .openPopup();
+    {% endif %}
+
+    // =============================
+    // SIMILAR LISTINGS SLIDER
+    // =============================
+    (function () {
+      const wrap = document.getElementById('simWrap');
+      const prev = document.getElementById('simPrev');
+      const next = document.getElementById('simNext');
+      if (!wrap || !prev || !next) return;
+
+      const step = 320;
+      prev.addEventListener('click', () => wrap.scrollBy({ left: -step, behavior: 'smooth' }));
+      next.addEventListener('click', () => wrap.scrollBy({ left: step, behavior: 'smooth' }));
+    })();
+
+    // =============================
+    // TOAST / WISHLIST HELPERS
+    // =============================
+    function showSaveToast(msg) {
+      const toastEl = document.getElementById("saveToast");
+      const toastMsg = document.getElementById("saveToastMsg");
+      if (!toastEl) return;
+      const t = new bootstrap.Toast(toastEl);
+      toastMsg.textContent = msg || "สำเร็จ";
+      t.show();
+    }
+
+    function setHeart(btn, saved) {
+      btn.classList.toggle("saved", !!saved);
+      const icon = btn.querySelector("i");
+      if (icon) {
+        icon.classList.toggle("bi-heart", !saved);
+        icon.classList.toggle("bi-heart-fill", !!saved);
+      }
+    }
+
+    async function toggleWishlist(listingId) {
+      const res = await fetch("/api/wishlist/toggle", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ listing_id: Number(listingId) })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || "error");
+      return !!data.saved;
+    }
+
+    // =============================
+    // WISHLIST: MAIN HEART
+    // =============================
+
+    (function () {
+      const btn = document.getElementById("saveBtn");
+      if (!btn) return;
+
+      btn.addEventListener("click", async () => {
+        const listingId = btn.getAttribute("data-listing-id");
+        if (!listingId) return;
+
+        btn.disabled = true;
+        try {
+          const saved = await toggleWishlist(listingId);
+          setHeart(btn, saved);
+          showSaveToast(saved ? "บันทึกประกาศแล้ว" : "ยกเลิกบันทึกแล้ว");
+        } catch (e) {
+          console.error(e);
+          showSaveToast("บันทึกไม่สำเร็จ");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    })();
+
+    // =============================
+    // WISHLIST: SIMILAR CARDS
+    // =============================
+
+    (function () {
+      document.querySelectorAll("[data-wl-btn='1']").forEach(btn => {
+        btn.addEventListener("click", async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+
+          const listingId = btn.getAttribute("data-listing-id");
+          if (!listingId) return;
+
+          btn.disabled = true;
+          try {
+            const saved = await toggleWishlist(listingId);
+            setHeart(btn, saved);
+            showSaveToast(saved ? "บันทึกประกาศแล้ว" : "ยกเลิกบันทึกแล้ว");
+          } catch (err) {
+            console.error(err);
+            showSaveToast("บันทึกไม่สำเร็จ");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    })();
+
+    // =============================
+    // RECENT VIEWS SAVE
+    // =============================
+    // เก็บลง Storage
+    (function () {
+      const item = {
+        listing_id: {{ listing.listing_id }},
+        project_name: {{ (listing.project_name or '')|tojson }},
+        district: {{ (listing.district or '')|tojson }},
+        owner_name: {{ (listing.owner_name or '')|tojson }},
+        listing_type: {{ (listing.listing_type or '')|tojson }},
+        price: {{ (listing.price or 0)|float }},
+        bedrooms: {{ (listing.bedrooms if listing.bedrooms is not none else '')|tojson }},
+        bathroom: {{ (listing.bathroom if listing.bathroom is not none else '')|tojson }},
+        room_type: {{ (listing.room_type or '')|tojson }},
+        size_sqm: {{ (listing.size_sqm if listing.size_sqm is not none else '')|tojson }},
+        card_image: {{ ((images[0].image_url if images and images|length>0 else listing.card_image) or '')|tojson }},
+        detail_url: {{ url_for('listing_detail', listing_id=listing.listing_id)|tojson }},
+        ts: Date.now()
+      };
+
+      const KEY = "recent_views";
+      const MAX = 12;
+
+      try {
+        let arr = JSON.parse(localStorage.getItem(KEY) || "[]");
+        arr = arr.filter(x => Number(x.listing_id) !== Number(item.listing_id));
+        arr.unshift(item);
+        arr = arr.slice(0, MAX);
+        localStorage.setItem(KEY, JSON.stringify(arr));
+      } catch (e) {
+        console.warn("recent_views save failed", e);
+      }
+    })();
+  </script>
+</body>
+</html>

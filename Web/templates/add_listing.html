@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<!-- Template: add_listing.html -->
+<!-- Organized + commented for study/readability (no behavior changes) -->
+
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ลงประกาศขาย/เช่า</title>
+
+  <!-- ================================================== -->
+  <!-- Vendor CSS / Fonts                                 -->
+  <!-- ================================================== -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <!-- ================================================== -->
+  <!-- Page Styles                                        -->
+  <!-- ================================================== -->
+  <style>
+    body {
+      font-family:'Prompt',sans-serif;
+      background:#f6f7fb;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 28px auto;
+      padding: 0 12px;
+    }
+
+    .cardx {
+      background:#fff;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.06);
+      border:1px solid rgba(0,0,0,.06);
+    }
+
+    .sec {
+      border:1px solid rgba(0,0,0,.06);
+      border-radius:16px;
+      padding:16px;
+      background:#fff;
+    }
+
+    .sec + .sec {
+      margin-top: 14px;
+    }
+
+    .sec-title{
+      font-weight:600;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:10px;
+    }
+
+    .sec-title .left{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:0;
+    }
+
+    .sec-title .right{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-shrink:0;
+    }
+
+    .hint{
+      font-size:12px;
+      color:#6c757d;
+      margin-top:6px;
+    }
+
+    .badge-soft{
+      background:#f2f4ff;
+      border:1px solid rgba(13,110,253,.18);
+      color:#1f3b86;
+      font-weight:500;
+      padding:6px 10px;
+      border-radius:999px;
+      margin: 4px 6px 0 0;
+      display:inline-block;
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    .readonly-box{
+      background:#f8fafc;
+      border:1px dashed rgba(0,0,0,.16);
+      border-radius:14px;
+      padding:12px;
+    }
+
+    .readonly-label{
+      font-size:12px;
+      color:#6c757d;
+    }
+
+    .readonly-value{
+      font-weight:600;
+      color:#111827;
+    }
+
+    .urow{
+      border:1px solid rgba(0,0,0,.06);
+      border-radius:14px;
+      padding:12px;
+      background:#fff;
+      margin-top:10px;
+    }
+
+    .urow:first-child{
+      margin-top:0;
+    }
+
+    .fname{
+      font-size:12px;
+      color:#6c757d;
+      margin-top:6px;
+      word-break: break-all;
+    }
+
+    .btn-remove{
+      width:42px;
+      height:42px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:12px;
+    }
+
+    .btn-add{
+      border-radius: 999px;
+      padding: 6px 12px;
+    }
+
+    .form-control.is-invalid,
+    .form-control.is-invalid:focus,
+    .form-select.is-invalid,
+    .form-select.is-invalid:focus{
+      border-color: rgba(220,53,69,.75) !important;
+      box-shadow: none !important;
+    }
+
+    .field-error{
+      color:#dc3545;
+      font-size:12px;
+      margin-top:6px;
+    }
+
+    #appToast{
+      border-radius:16px;
+      box-shadow:0 14px 40px rgba(15,23,42,.18);
+      overflow:hidden;
+    }
+
+    #appToast .toast-body{
+      font-size:14px;
+      line-height:1.35;
+      padding:12px 14px;
+    }
+
+    @media (max-width: 576px){
+      .sec-title{
+        align-items:flex-start;
+      }
+      .sec-title .right{
+        width:100%;
+        justify-content:flex-end;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ========================================================= -->
+<!-- 1) PAGE WRAPPER + PAGE HEADER                            -->
+<!-- หน้าที่: แสดงหัวข้อหน้าและปุ่มกลับหน้า Home            -->
+<!-- ========================================================= -->
+<div class="wrap">
+
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h4 class="mb-0">ลงประกาศขาย/เช่า</h4>
+      <div class="text-muted small">
+        เลือกโครงการ → ระบบจะแสดง “ข้อมูลโครงการตามจริง” แล้วคุณกรอกเฉพาะข้อมูลประกาศ + อัปโหลดไฟล์
+      </div>
+    </div>
+    <a href="{{ url_for('home') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i> กลับหน้า Home
+    </a>
+  </div>
+
+  <!-- ======================================================= -->
+  <!-- 2) FLASH MESSAGE                                        -->
+  <!-- หน้าที่: แสดงข้อความแจ้งผลจาก backend                 -->
+  <!-- ======================================================= -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <!-- ======================================================= -->
+  <!-- 3) MAIN FORM CARD                                       -->
+  <!-- หน้าที่: ฟอร์มหลักสำหรับสร้างประกาศใหม่                -->
+  <!-- ======================================================= -->
+  <div class="cardx p-4">
+    <form method="POST"
+          action="{{ url_for('listing_new') }}"
+          enctype="multipart/form-data"
+          id="addListingForm"
+          novalidate>
+
+      <!-- =================================================== -->
+      <!-- 3.1) SECTION: เลือกโครงการ                           -->
+      <!-- หน้าที่: เลือก project แล้วโหลดข้อมูลจริงจาก backend -->
+      <!-- =================================================== -->
+      <div class="sec">
+        <div class="sec-title">
+          <div class="left">
+            <i class="bi bi-building text-success"></i>
+            <div>เลือกโครงการ <span class="text-danger">*</span></div>
+          </div>
+          <div class="right">
+            <a href="{{ url_for('project_request_form') }}" class="btn btn-outline-success btn-sm btn-add">
+              <i class="bi bi-building-add me-1"></i> ขอเสนอโครงการใหม่
+            </a>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-12 col-md-7">
+            <label class="form-label">โครงการ</label>
+            <select id="projectSelect" name="project_id" class="form-select" required>
+              <option value="">-- เลือกโครงการ --</option>
+              {% for p in projects %}
+                <option value="{{ p.project_id }}">{{ p.name }}</option>
+              {% endfor %}
+            </select>
+            <div id="projectErrLive" class="field-error" style="display:none;"></div>
+            <div class="hint">เมื่อเลือกโครงการแล้ว “ชนิดห้อง” จะถูกจำกัดตามข้อมูลจริง</div>
+          </div>
+
+          <!-- กล่องข้อมูลโครงการแบบอ่านอย่างเดียว -->
+          <div class="col-12 col-md-5">
+            <div class="readonly-box h-100">
+              <div class="readonly-label mb-1">ข้อมูลโครงการ</div>
+
+              <div class="mb-2">
+                <div class="readonly-label">ชื่อโครงการ</div>
+                <div class="readonly-value" id="projNameTxt">—</div>
+              </div>
+
+              <div class="mb-2">
+                <div class="readonly-label">เขต</div>
+                <div class="readonly-value" id="projDistrictTxt">—</div>
+              </div>
+
+              <div class="mb-2">
+                <div class="readonly-label">ค่าส่วนกลาง (บาท/ตร.ม.)</div>
+                <div class="readonly-value" id="projCommonTxt">—</div>
+              </div>
+
+              <div class="mb-2">
+                <div class="readonly-label">พิกัดโครงการ</div>
+                <div class="readonly-value" id="projLatLngTxt">—</div>
+              </div>
+
+              <div>
+                <div class="readonly-label">จุดใกล้เคียง</div>
+                <div id="projLocationBadges" class="mt-1">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================== -->
+      <!-- 3.2) SECTION: รายละเอียดประกาศ                       -->
+      <!-- หน้าที่: กรอกรายละเอียดของประกาศที่ต้องการลง        -->
+      <!-- =================================================== -->
+      <div class="sec">
+        <div class="sec-title">
+          <div class="left">
+            <i class="bi bi-card-text text-primary"></i>
+            <div>รายละเอียดประกาศ <span class="text-danger">*</span></div>
+          </div>
+          <div class="right"></div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label">ประเภทประกาศ <span class="text-danger">*</span></label>
+            <select id="listingTypeSelect" name="listing_type" class="form-select" required>
+            <option value="">-- เลือกประเภทประกาศ --</option>
+            <option value="sale">ขาย</option>
+            <option value="rent">เช่า</option>
+            </select>
+            <div id="listingTypeErrLive" class="field-error" style="display:none;"></div>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label">ชนิดห้อง <span class="text-danger">*</span></label>
+            <select name="room_type" id="roomTypeSelect" class="form-select" required disabled>
+              <option value="">-- กรุณาเลือกโครงการก่อน --</option>
+            </select>
+            <div id="roomTypeErrLive" class="field-error" style="display:none;"></div>
+          </div>
+
+          <div class="col-12 col-md-3">
+            <label class="form-label">ขนาด (ตร.ม.)</label>
+            <input name="size_sqm" type="number" step="0.01" min="0" class="form-control" placeholder="เช่น 28">
+          </div>
+
+          <div class="col-12 col-md-3">
+            <label class="form-label">ราคา <span class="text-danger">*</span></label>
+            <input id="priceInput" name="price" type="number" step="1" min="0" class="form-control"
+                   placeholder="ขาย: 3500000 / เช่า: 15000" required>
+            <div id="priceErrLive" class="field-error" style="display:none;"></div>
+          </div>
+
+          <div class="col-12 col-md-3">
+            <label class="form-label">ห้องนอน</label>
+            <input name="bedrooms" type="number" step="1" min="0" class="form-control" placeholder="เช่น 1">
+          </div>
+
+          <div class="col-12 col-md-3">
+            <label class="form-label">ห้องน้ำ</label>
+            <input name="bathroom" type="number" step="1" min="0" class="form-control" placeholder="เช่น 1">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label">รายละเอียดเพิ่มเติม</label>
+            <textarea name="description" class="form-control" rows="4"
+                      placeholder="เช่น ชั้นสูง วิวดี ใกล้ BTS เฟอร์ครบ ฯลฯ"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================== -->
+      <!-- 3.3) SECTION: รูปประกาศ                              -->
+      <!-- หน้าที่: แนบรูปประกาศได้หลายแถว                      -->
+      <!-- =================================================== -->
+      <div class="sec">
+        <div class="sec-title">
+          <div class="left">
+            <i class="bi bi-images text-danger"></i>
+            <div>รูปประกาศ</div>
+          </div>
+
+          <div class="right">
+            <button type="button" id="btnAddImg" class="btn btn-outline-primary btn-sm btn-add">
+              <i class="bi bi-plus-circle me-1"></i> เพิ่มรูป
+            </button>
+          </div>
+        </div>
+
+        <div class="hint mt-0">รองรับ: jpg, jpeg, png, webp • เลือกเพิ่มทีละไฟล์/หลายรอบได้</div>
+
+        <div id="imagesInputs" class="mt-2">
+          <div class="urow">
+            <div class="row g-2 align-items-start">
+              <div class="col">
+                <label class="form-label mb-1">เลือกรูป</label>
+                <input type="file" name="images" class="form-control img-input" accept="image/*">
+                <div class="fname img-name">ยังไม่ได้เลือกไฟล์</div>
+              </div>
+              <div class="col-auto">
+                <label class="form-label mb-1 d-none d-md-block">&nbsp;</label>
+                <button type="button" class="btn btn-outline-danger btn-remove btnRemoveRow" title="ลบแถวนี้">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================== -->
+      <!-- 3.4) SECTION: เอกสารประกอบ                           -->
+      <!-- หน้าที่: แนบเอกสารหลักและเอกสารอื่น ๆ เพิ่มได้       -->
+      <!-- =================================================== -->
+      <div class="sec">
+        <div class="sec-title">
+          <div class="left">
+            <i class="bi bi-file-earmark-text text-secondary"></i>
+            <div>เอกสารประกอบ</div>
+          </div>
+          <div class="right"></div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label">เอกสารสิทธิ์</label>
+            <input type="file" name="ownership_doc" class="form-control" accept=".pdf,image/*">
+          </div>
+
+          <div class="col-12 col-md-6">
+            <label class="form-label">บิลค่าน้ำ/ค่าไฟ</label>
+            <input type="file" name="utility_bill" class="form-control" accept=".pdf,image/*">
+          </div>
+
+          <div class="col-12">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+              <label class="form-label mb-0">เอกสารอื่น ๆ</label>
+              <button type="button" id="btnAddDoc" class="btn btn-outline-primary btn-sm btn-add">
+                <i class="bi bi-plus-circle me-1"></i> เพิ่มเอกสาร
+              </button>
+            </div>
+
+            <div class="hint mt-2">
+              หมายเหตุ: “เอกสารสิทธิ์” และ “บิลค่าน้ำ/ค่าไฟ” เลือกได้ช่องละ 1 ไฟล์เท่านั้น
+              ถ้าต้องการแนบหลายไฟล์ ให้กด “เพิ่มเอกสาร” ได้เรื่อย ๆ
+            </div>
+
+            <div id="otherDocsInputs" class="mt-2">
+              <div class="urow">
+                <div class="row g-2 align-items-start">
+                  <div class="col">
+                    <label class="form-label mb-1">เลือกเอกสาร</label>
+                    <input type="file" name="other_docs" class="form-control doc-input" accept=".pdf,image/*">
+                    <div class="fname doc-name">ยังไม่ได้เลือกไฟล์</div>
+                  </div>
+                  <div class="col-auto">
+                    <label class="form-label mb-1 d-none d-md-block">&nbsp;</label>
+                    <button type="button" class="btn btn-outline-danger btn-remove btnRemoveRow" title="ลบแถวนี้">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================== -->
+      <!-- 3.5) FORM ACTIONS                                    -->
+      <!-- หน้าที่: ปุ่มส่งประกาศ / ยกเลิก                      -->
+      <!-- =================================================== -->
+      <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-success px-4">
+          <i class="bi bi-check2-circle me-1"></i> ส่งประกาศ
+        </button>
+        <a href="{{ url_for('home') }}" class="btn btn-outline-secondary px-4">ยกเลิก</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- 4) TOAST COMPONENT                                        -->
+<!-- หน้าที่: กล่องแจ้งเตือนมุมขวาบนของหน้าจอ                -->
+<!-- ========================================================= -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:3000;">
+  <div id="appToast" class="toast border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex align-items-stretch">
+      <div class="toast-body" id="appToastBody"></div>
+      <button type="button"
+              class="btn-close btn-close-white me-2 m-auto"
+              data-bs-dismiss="toast"
+              aria-label="Close"></button>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- 5) SCRIPTS                                                -->
+<!-- ========================================================= -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // =========================================================
+  // TOAST + VALIDATION HELPERS
+  // - showToast
+  // - setInvalid
+  // - setLiveError
+  // =========================================================
+  function showToast(message, variant = "danger") {
+    const toastEl = document.getElementById("appToast");
+    const bodyEl = document.getElementById("appToastBody");
+
+    toastEl.classList.remove(
+      "text-bg-danger",
+      "text-bg-success",
+      "text-bg-warning",
+      "text-bg-info",
+      "text-bg-secondary"
+    );
+    toastEl.classList.add("text-bg-" + variant);
+
+    bodyEl.innerHTML = message;
+
+    const t = bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 3500 });
+    t.show();
+  }
+
+  function setInvalid(el, isInvalid) {
+    if (!el) return;
+    el.classList.toggle("is-invalid", !!isInvalid);
+  }
+
+  function setLiveError(el, boxId, message) {
+    const box = document.getElementById(boxId);
+    if (!box) return;
+
+    if (message) {
+      box.textContent = message;
+      box.style.display = "block";
+      setInvalid(el, true);
+    } else {
+      box.textContent = "";
+      box.style.display = "none";
+      setInvalid(el, false);
+    }
+  }
+</script>
+
+<script>
+  // =========================================================
+  // PROJECT INFO
+  // - โหลดข้อมูลโครงการจาก backend
+  // - แสดงข้อมูล readonly
+  // - จำกัด room_type ตามโครงการจริง
+  // =========================================================
+  const projectSelect = document.getElementById("projectSelect");
+  const projNameTxt = document.getElementById("projNameTxt");
+  const projDistrictTxt = document.getElementById("projDistrictTxt");
+  const projCommonTxt = document.getElementById("projCommonTxt");
+  const projLatLngTxt = document.getElementById("projLatLngTxt");
+  const projLocationBadges = document.getElementById("projLocationBadges");
+  const roomTypeSelect = document.getElementById("roomTypeSelect");
+
+  function escHtml(s){
+    return String(s || "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function toBadges(arr){
+    const parts = Array.isArray(arr) ? arr : [];
+    if(!parts.length) return "<span class='text-muted'>—</span>";
+    return parts.map(p => `<span class="badge-soft">${escHtml(p)}</span>`).join("");
+  }
+
+  function resetProjectInfo(){
+    projNameTxt.textContent = "—";
+    projDistrictTxt.textContent = "—";
+    projCommonTxt.textContent = "—";
+    projLatLngTxt.textContent = "—";
+    projLocationBadges.innerHTML = "—";
+    roomTypeSelect.innerHTML = `<option value="">-- กรุณาเลือกโครงการก่อน --</option>`;
+    roomTypeSelect.disabled = true;
+  }
+
+  async function loadProjectInfo(projectId){
+    const res = await fetch(`/api/projects/${projectId}/info`, { credentials: "same-origin" });
+    if(!res.ok){
+      resetProjectInfo();
+      return;
+    }
+
+    const p = await res.json();
+    if(!p){
+      resetProjectInfo();
+      return;
+    }
+
+    projNameTxt.textContent = p.name || "—";
+    projDistrictTxt.textContent = p.district || "—";
+    projCommonTxt.textContent = (p.common_sqm !== null && p.common_sqm !== undefined) ? p.common_sqm : "—";
+
+    const lat = p.p_lat, lng = p.p_lng;
+    projLatLngTxt.textContent = (lat != null && lng != null) ? `${lat}, ${lng}` : "—";
+
+    projLocationBadges.innerHTML = toBadges(p.location_list || []);
+
+    const rt = p.room_type_list || [];
+    roomTypeSelect.innerHTML = "";
+
+    if(rt.length){
+      roomTypeSelect.appendChild(new Option("-- เลือกชนิดห้อง --", ""));
+      rt.forEach(x => roomTypeSelect.appendChild(new Option(x, x)));
+      roomTypeSelect.disabled = false;
+    }else{
+      roomTypeSelect.innerHTML = `<option value="">-- โครงการนี้ยังไม่มี room_type --</option>`;
+      roomTypeSelect.disabled = true;
+    }
+  }
+
+  projectSelect.addEventListener("change", () => {
+    const id = projectSelect.value;
+    if(!id){
+      resetProjectInfo();
+      return;
+    }
+    loadProjectInfo(id);
+  });
+
+  document.addEventListener("DOMContentLoaded", () => {
+    resetProjectInfo();
+    if(projectSelect && projectSelect.value){
+      loadProjectInfo(projectSelect.value);
+    }
+  });
+</script>
+
+<script>
+  // =========================================================
+  // FORM VALIDATION
+  // - ตรวจช่องบังคับก่อน submit
+  // - แสดง toast และ live error
+  // =========================================================
+  document.addEventListener("DOMContentLoaded", () => {
+  const form = document.getElementById("addListingForm");
+  const projectSelect = document.getElementById("projectSelect");
+  const listingTypeSelect = document.getElementById("listingTypeSelect");
+  const roomTypeSelect = document.getElementById("roomTypeSelect");
+  const priceInput = document.getElementById("priceInput");
+
+  projectSelect?.addEventListener("change", () => {
+    setLiveError(projectSelect, "projectErrLive", "");
+    if (projectSelect.value) {
+      setLiveError(roomTypeSelect, "roomTypeErrLive", "");
+    }
+  });
+
+  listingTypeSelect?.addEventListener("change", () => {
+    setLiveError(listingTypeSelect, "listingTypeErrLive", "");
+  });
+
+  roomTypeSelect?.addEventListener("change", () => {
+    setLiveError(roomTypeSelect, "roomTypeErrLive", "");
+  });
+
+  priceInput?.addEventListener("input", () => {
+    setLiveError(priceInput, "priceErrLive", "");
+  });
+
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const projectId = (projectSelect?.value || "").trim();
+    const listingType = (listingTypeSelect?.value || "").trim();
+    const roomType = (roomTypeSelect?.value || "").trim();
+    const price = (priceInput?.value || "").trim();
+
+    let firstInvalid = null;
+    const missing = [];
+
+    setLiveError(projectSelect, "projectErrLive", "");
+    setLiveError(listingTypeSelect, "listingTypeErrLive", "");
+    setLiveError(roomTypeSelect, "roomTypeErrLive", "");
+    setLiveError(priceInput, "priceErrLive", "");
+
+    if (!projectId) {
+      setLiveError(projectSelect, "projectErrLive", "กรุณาเลือกโครงการ");
+      missing.push("โครงการ");
+      firstInvalid = firstInvalid || projectSelect;
+    }
+
+    if (!listingType) {
+      setLiveError(listingTypeSelect, "listingTypeErrLive", "กรุณาเลือกประเภทประกาศ");
+      missing.push("ประเภทประกาศ");
+      firstInvalid = firstInvalid || listingTypeSelect;
+    }
+
+    if (!roomType || roomTypeSelect.disabled) {
+      setLiveError(roomTypeSelect, "roomTypeErrLive", "กรุณาเลือกชนิดห้อง");
+      missing.push("ชนิดห้อง");
+      firstInvalid = firstInvalid || roomTypeSelect;
+    }
+
+    if (!price) {
+      setLiveError(priceInput, "priceErrLive", "กรุณากรอกราคา");
+      missing.push("ราคา");
+      firstInvalid = firstInvalid || priceInput;
+    } else if (Number(price) < 0) {
+      setLiveError(priceInput, "priceErrLive", "ราคาต้องไม่น้อยกว่า 0");
+      missing.push("ราคาไม่ถูกต้อง");
+      firstInvalid = firstInvalid || priceInput;
+    }
+
+    if (missing.length) {
+      showToast(
+        `<div class="d-flex gap-2">
+           <i class="bi bi-exclamation-triangle-fill"></i>
+           <div><b>กรุณากรอกข้อมูลให้ครบก่อนส่งประกาศ</b><br><small>ขาด: ${missing.join(", ")}</small></div>
+         </div>`,
+        "danger"
+      );
+      firstInvalid?.focus();
+      return;
+    }
+
+    form.submit();
+  });
+});
+</script>
+
+<script>
+  // =========================================================
+  // DYNAMIC FILE ROWS
+  // - เพิ่ม input รูป / เอกสาร
+  // - แสดงชื่อไฟล์
+  // - ลบแถวไฟล์
+  // =========================================================
+  function attachFileNameWatcher(root){
+    root.querySelectorAll(".img-input").forEach(inp => {
+      inp.addEventListener("change", () => {
+        const box = inp.closest(".urow");
+        const nameEl = box.querySelector(".img-name");
+        nameEl.textContent = inp.files && inp.files[0] ? inp.files[0].name : "ยังไม่ได้เลือกไฟล์";
+      });
+    });
+
+    root.querySelectorAll(".doc-input").forEach(inp => {
+      inp.addEventListener("change", () => {
+        const box = inp.closest(".urow");
+        const nameEl = box.querySelector(".doc-name");
+        nameEl.textContent = inp.files && inp.files[0] ? inp.files[0].name : "ยังไม่ได้เลือกไฟล์";
+      });
+    });
+
+    root.querySelectorAll(".btnRemoveRow").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const row = btn.closest(".urow");
+        const parent = row.parentElement;
+        const rows = parent.querySelectorAll(".urow");
+
+        if(rows.length <= 1){
+          const input = row.querySelector("input[type=file]");
+          const nameEl = row.querySelector(".fname");
+          input.value = "";
+          if(nameEl) nameEl.textContent = "ยังไม่ได้เลือกไฟล์";
+          return;
+        }
+        row.remove();
+      });
+    });
+  }
+
+  function newImageRow(){
+    const div = document.createElement("div");
+    div.className = "urow";
+    div.innerHTML = `
+      <div class="row g-2 align-items-start">
+        <div class="col">
+          <label class="form-label mb-1">เลือกรูป</label>
+          <input type="file" name="images" class="form-control img-input" accept="image/*">
+          <div class="fname img-name">ยังไม่ได้เลือกไฟล์</div>
+        </div>
+        <div class="col-auto">
+          <label class="form-label mb-1 d-none d-md-block">&nbsp;</label>
+          <button type="button" class="btn btn-outline-danger btn-remove btnRemoveRow" title="ลบแถวนี้">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+      </div>
+    `;
+    return div;
+  }
+
+  function newDocRow(){
+    const div = document.createElement("div");
+    div.className = "urow";
+    div.innerHTML = `
+      <div class="row g-2 align-items-start">
+        <div class="col">
+          <label class="form-label mb-1">เลือกเอกสาร</label>
+          <input type="file" name="other_docs" class="form-control doc-input" accept=".pdf,image/*">
+          <div class="fname doc-name">ยังไม่ได้เลือกไฟล์</div>
+        </div>
+        <div class="col-auto">
+          <label class="form-label mb-1 d-none d-md-block">&nbsp;</label>
+          <button type="button" class="btn btn-outline-danger btn-remove btnRemoveRow" title="ลบแถวนี้">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+      </div>
+    `;
+    return div;
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const imgWrap = document.getElementById("imagesInputs");
+    const docWrap = document.getElementById("otherDocsInputs");
+
+    attachFileNameWatcher(document);
+
+    document.getElementById("btnAddImg").addEventListener("click", () => {
+      const row = newImageRow();
+      imgWrap.appendChild(row);
+      attachFileNameWatcher(row);
+    });
+
+    document.getElementById("btnAddDoc").addEventListener("click", () => {
+      const row = newDocRow();
+      docWrap.appendChild(row);
+      attachFileNameWatcher(row);
+    });
+  });
+</script>
+
+</body>
+</html>

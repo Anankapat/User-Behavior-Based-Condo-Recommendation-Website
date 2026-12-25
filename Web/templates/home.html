@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<!-- Template: home.html | reorganized + commented (no behavior changes) -->
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>หน้าเว็บไซต์หลัก</title>
+
+  <!-- ================================================== -->
+  <!-- External Resources -->
+  <!-- ================================================== -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- ================================================== -->
+  <!-- Page Styles -->
+  <!-- ================================================== -->
+  <style>
+    body { font-family:'Prompt',sans-serif; background:#f9f9f9; }
+
+    .navbar { background:#fff; box-shadow:0 2px 4px rgba(0,0,0,.1); }
+    .navbar .nav-link{
+      color:#333;
+      font-weight:500;
+      text-align:center;
+      line-height:1.1;
+      padding:8px 12px;
+      border-radius:12px;
+      transition: background .15s ease, transform .15s ease;
+    }
+    .navbar .nav-link:hover{ background:#f6f7fb; }
+    .navbar .nav-link.active{
+      color:#111;
+      font-weight:700;
+      background:#f3f4f6;
+    }
+
+    .hero{
+      width:100%;
+      background-image:
+        linear-gradient(to top, white 0%, transparent 60%),
+        url('https://cdn.pixabay.com/photo/2017/08/10/07/51/apartments-2619699_1280.jpg');
+      background-size:cover;
+      background-position:center;
+      height:350px;
+      position:relative;
+      z-index:50;
+    }
+
+    .hero-text{
+      position:absolute; top:40%; left:50%;
+      transform:translate(-50%,-50%);
+      color:#4b4b4b; font-weight:300; font-size:2rem;
+      text-align:center;
+      text-shadow:1px 1px 5px rgba(255,255,255,.9);
+      width:95%; max-width:900px;
+    }
+
+    .search-box{
+      background:rgba(255,255,255,.95);
+      padding:18px;
+      border-radius:14px;
+      box-shadow:0 2px 10px rgba(0,0,0,.1);
+      position:absolute;
+      bottom:-56px;
+      left:50%;
+      transform:translateX(-50%);
+      width:92%;
+      max-width:1050px;
+      z-index:60;
+    }
+
+    .section-title{ margin-top:18px; text-align:center; font-weight:bold; font-size:24px; }
+
+    .project-card{
+      border:0; border-radius:14px;
+      box-shadow:0 6px 18px rgba(0,0,0,.08);
+      transition: transform .18s ease, box-shadow .18s ease;
+      background:#fff;
+      overflow:hidden;
+    }
+    .project-card:hover{
+      transform:translateY(-6px);
+      box-shadow:0 12px 26px rgba(0,0,0,.12);
+    }
+
+    .project-cover{
+      width:100%;
+      height:180px;
+      object-fit:cover;
+      display:block;
+      background:#eee;
+    }
+
+    .project-title{ font-weight:500; font-size:1.1rem; color:#2b2b2b; margin-bottom:8px; line-height:1.3; }
+    .project-loc{ display:flex; align-items:center; gap:8px; color:#6c757d; font-size:.95rem; margin-bottom:14px; }
+    .btn-detail{ width:100%; border-radius:10px; padding:10px 14px; font-weight:500; }
+
+    .icon-muted { color:#6c757d; }
+    .icon-danger { color:#dc3545; }
+
+    .more-btn{
+      border:1.5px solid #070405;
+      color:#222; background:#fff;
+      border-radius:999px;
+      padding:10px 18px;
+      font-weight:500;
+      box-shadow:0 10px 18px rgba(0,0,0,.10);
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    .more-btn:hover{
+      transform:translateY(-2px);
+      box-shadow:0 14px 24px rgba(0,0,0,.14);
+      background:#fff7fa;
+    }
+    .more-btn:disabled{ opacity:.6; cursor:not-allowed; }
+
+    .ac-wrap{ position:relative; }
+    .ac-list{
+      position:absolute; top:100%; left:0; right:0;
+      background:#fff;
+      border:1px solid rgba(0,0,0,.12);
+      border-radius:12px;
+      box-shadow:0 14px 30px rgba(0,0,0,.10);
+      margin-top:6px;
+      max-height:260px;
+      overflow:auto;
+      z-index:70;
+      display:none;
+    }
+    .ac-item{
+      padding:10px 12px;
+      cursor:pointer;
+      font-size:.95rem;
+    }
+    .ac-item:hover{ background:#f6f7fb; }
+
+    .chip{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      background:#f2f4ff;
+      border:1px solid rgba(13,110,253,.18);
+      color:#1f3b86;
+      font-size:.85rem;
+      margin-right:6px; margin-top:6px;
+      white-space:nowrap;
+    }
+    .chip .x{ cursor:pointer; font-weight:700; opacity:.7; }
+    .chip .x:hover{ opacity:1; }
+
+    .search-box .form-control,
+    .search-box .form-select,
+    .search-box .filter-like{
+      height: 44px;
+      border-radius: 10px;
+    }
+
+    .filter-like{
+      background:#fff;
+      border:1px solid #dee2e6;
+      padding: .375rem .75rem;
+      font-size: 1rem;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      box-shadow:none;
+    }
+    .filter-like:hover{ border-color:#ced4da; }
+    .filter-like:focus{
+      outline:0;
+      border-color:#86b7fe;
+      box-shadow:0 0 0 .25rem rgba(13,110,253,.15);
+    }
+    .filter-hint{ color:#6c757d; font-size:.9rem; }
+
+    .container{
+      position: relative;
+      z-index: 1;
+    }
+
+    .action-row .btn{
+      height: 44px;
+      border-radius: 10px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      padding: 0 14px;
+      font-weight: 500;
+    }
+
+    .map-like{
+      background:#fff;
+      border:1px solid #dee2e6;
+      height:44px;
+      border-radius:10px;
+      padding: .375rem .75rem;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      text-decoration:none;
+      color:#212529;
+      font-weight:500;
+      box-shadow:none;
+      white-space:nowrap;
+    }
+    .map-like:hover{
+      border-color:#ced4da;
+      background:#fff;
+      color:#212529;
+      text-decoration:none;
+    }
+    .map-like:focus{
+      outline:0;
+      border-color:#86b7fe;
+      box-shadow:0 0 0 .25rem rgba(13,110,253,.15);
+    }
+
+    .listing-cta{
+      margin-top: 86px;
+      margin-bottom: 18px;
+    }
+    .listing-cta .cta-card{
+      background:#fff;
+      border-radius:18px;
+      box-shadow:0 10px 24px rgba(0,0,0,.08);
+      padding:26px 22px;
+      border:1px solid rgba(0,0,0,.06);
+      text-align:center;
+    }
+    .listing-cta .cta-title{
+      font-weight:600;
+      font-size:24px;
+      color:#222;
+      margin-bottom:6px;
+    }
+    .listing-cta .cta-sub{
+      color:#6c757d;
+      font-size:14.5px;
+      margin-bottom:16px;
+    }
+    .listing-cta .cta-btn{
+      height:46px;
+      border-radius:12px;
+      padding:0 18px;
+      font-weight:600;
+      background:#118C4F;
+      border:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      box-shadow:0 10px 18px rgba(17,140,79,.22);
+      color:#fff;
+      text-decoration:none;
+    }
+    .listing-cta .cta-btn:hover{
+      background:#0f7e46;
+      transform: translateY(-1px);
+      color:#fff;
+      text-decoration:none;
+    }
+    .listing-cta .cta-btn:active{ transform: translateY(0); }
+  </style>
+</head>
+
+<body>
+  <!-- ================================================== -->
+  <!-- 1) TOAST / FLASH MESSAGE -->
+  <!-- ================================================== -->
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 2000;">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="toast align-items-center text-bg-{{ 'success' if category=='success' else ('danger' if category=='danger' else 'secondary') }} border-0 shadow-sm mb-2"
+               role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="2200">
+            <div class="d-flex">
+              <div class="toast-body fw-semibold">
+                {{ message }}
+              </div>
+              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- ================================================== -->
+  <!-- 2) LOGOUT MODAL -->
+  <!-- ================================================== -->
+  <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius:18px; overflow:hidden;">
+        <div class="modal-header" style="border-bottom:1px solid #e5e7eb;">
+          <h5 class="modal-title" id="logoutModalLabel" style="font-weight:600;">
+            ยืนยันการออกจากระบบ
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body" style="color:#374151;">
+          ต้องการออกจากระบบใช่ไหม?
+        </div>
+
+        <div class="modal-footer" style="border-top:1px solid #e5e7eb;">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius:14px;">
+            ยกเลิก
+          </button>
+
+          <a href="{{ url_for('logout') }}" class="btn btn-success"
+             style="border:none;border-radius:14px;background:#118C4F;">
+            ออกจากระบบ
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- 3) NAVBAR -->
+  <!-- ================================================== -->
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container d-flex justify-content-between align-items-center">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('home') }}">
+        <img src="{{ url_for('static', filename='image/Logo.png') }}" alt="Logo" style="height:60px;">
+        <span class="fs-4 ms-2"></span>
+      </a>
+
+      <ul class="navbar-nav d-flex flex-row gap-4">
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'home' %}active{% endif %}"
+             href="{{ url_for('home') }}">🏠<br>หน้าเเรก</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link text-center {% if request.endpoint == 'listings_page' or request.path.startswith('/listings') or request.path.startswith('/listing') %}active{% endif %}"
+             href="{{ url_for('listings_page') }}">📣<br>ประกาศ</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint in ['recommend_page','recommend'] or request.path.startswith('/recommend') %}active{% endif %}"
+             href="{{ url_for('recommend_page') }}">✨<br>Recommend</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'wishlist_page' or request.path.startswith('/wishlist') %}active{% endif %}"
+             href="{{ url_for('wishlist_page') }}">💖<br>Wishlist</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link text-center {% if request.endpoint == 'my_listings' or request.path.startswith('/my/listings') %}active{% endif %}"
+             href="{{ url_for('my_listings') }}">📂<br>รายการของฉัน</a>
+        </li>
+
+        <li class="nav-item">
+          <a class="nav-link {% if request.path.startswith('/profile') or request.endpoint == 'profile' %}active{% endif %}"
+             href="{{ url_for('profile') }}">👤<br>โปรไฟล์</a>
+        </li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-3">
+        <span class="fw-semibold">{{ session.get('user_name','') }}</span>
+        <a href="#" class="btn btn-outline-danger"
+           data-bs-toggle="modal" data-bs-target="#logoutModal">
+          ออกจากระบบ
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================================================== -->
+  <!-- 4) HERO + SEARCH BOX -->
+  <!-- ================================================== -->
+  <div class="hero">
+    <div class="hero-text">เว็บเเนะนำคอนโดมิเนียมในกรุงเทพมหานคร</div>
+
+    <div class="search-box">
+      <form method="get" action="{{ url_for('home') }}" id="filterForm">
+        <div class="row g-3 align-items-start">
+          <div class="col-md-3 ac-wrap">
+            <input
+              type="text"
+              class="form-control"
+              id="projectName"
+              name="name"
+              placeholder="ชื่อโครงการ..."
+              autocomplete="off"
+            />
+            <div id="acList" class="ac-list"></div>
+          </div>
+
+          <div class="col-md-3">
+            <select class="form-select" id="districtSelect" name="district">
+              <option value="">ทุกเขต</option>
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <input type="hidden" name="room_types" id="roomTypesInput" value="" />
+            <button
+              type="button"
+              class="filter-like w-100 text-start"
+              id="roomTypeBtn"
+              data-bs-toggle="modal"
+              data-bs-target="#roomTypeModal">
+              <span>ประเภทห้องนอน</span>
+              <span class="filter-hint" id="roomTypeHint"></span>
+            </button>
+
+            <div id="roomChips" class="mt-2"></div>
+          </div>
+
+          <div class="col-md-2">
+            <select class="form-select" id="nearbySelect" name="nearby">
+              <option value="">จุดใกล้เคียง</option>
+            </select>
+          </div>
+
+          <div class="col-12 d-flex flex-wrap gap-2 justify-content-end action-row">
+            <a href="{{ url_for('map_page') }}" class="map-like">
+              <span aria-hidden="true">🗺️</span>
+              <span>ดูแผนที่</span>
+            </a>
+
+            <a class="btn btn-light" href="{{ url_for('home') }}">ล้างค่า</a>
+            <button type="submit" class="btn btn-success">ค้นหา</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- 5) MAIN CONTENT -->
+  <!-- ================================================== -->
+  <div class="container">
+    <div class="listing-cta">
+      <div class="cta-card">
+        <div class="cta-title">ต้องการขายหรือปล่อยเช่าคอนโดของคุณ?</div>
+        <div class="cta-sub">ลงประกาศได้ทันที เพื่อให้ผู้สนใจค้นหาและติดต่อคุณได้ง่ายขึ้น</div>
+
+        <a href="{{ url_for('listing_new') }}" class="cta-btn">
+          <i class="bi bi-building"></i>
+          ลงประกาศคอนโด
+        </a>
+      </div>
+    </div>
+
+    <h2 class="section-title">แหล่งคอนโดมิเนียม</h2>
+
+    <div id="projectRow" class="row mt-4"></div>
+
+    <div id="emptyBox" class="alert alert-light border mt-3 d-none">
+      ไม่พบโครงการตามเงื่อนไขที่เลือก
+    </div>
+
+    <div class="text-center my-4">
+      <button id="moreBtn" class="more-btn">
+        ดูเพิ่มเติม (<span id="remainCount">0</span>)
+      </button>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- 6) ROOM TYPE MODAL -->
+  <!-- ================================================== -->
+  <div class="modal fade" id="roomTypeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius:16px;">
+        <div class="modal-header">
+          <h5 class="modal-title">เลือกประเภทห้องนอน</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+        </div>
+        <div class="modal-body">
+          <div class="text-muted small mb-2">เลือกได้หลายค่า</div>
+          <div id="roomTypeList" class="d-grid gap-2"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" id="roomClearBtn">ล้าง</button>
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal" id="roomApplyBtn">ตกลง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- Scripts -->
+  <!-- ================================================== -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // =============================
+    // TOAST
+    // =============================
+    document.addEventListener("DOMContentLoaded", function () {
+      const toastElList = [].slice.call(document.querySelectorAll(".toast"));
+      toastElList.forEach(function (toastEl) {
+        const t = new bootstrap.Toast(toastEl);
+        t.show();
+      });
+    });
+  </script>
+
+  <script>
+    // =========================================================
+    // HOME PAGE JS (จัดหมวดให้อ่านง่ายขึ้น)
+    // =========================================================
+
+    // =============================
+    // STATE / DATA FROM BACKEND
+    // =============================
+    const initialProjects = {{ projects_json|safe }};
+    const filters = {{ filters_json|safe }};
+
+    let offset = initialProjects.length;
+    const limit = 12;
+    let total = 0;
+    let roomTypeOptions = [];
+    let acTimer = null;
+
+    const DEFAULT_IMG = "{{ url_for('static', filename='image/no-image.jpg') }}";
+
+    // =============================
+    // DOM ELEMENTS
+    // =============================
+    const moreBtn = document.getElementById("moreBtn");
+    const remainCountEl = document.getElementById("remainCount");
+    const projectRow = document.getElementById("projectRow");
+    const emptyBox = document.getElementById("emptyBox");
+
+    const projectNameInput = document.getElementById("projectName");
+    const acList = document.getElementById("acList");
+    const districtSelect = document.getElementById("districtSelect");
+    const nearbySelect = document.getElementById("nearbySelect");
+    const roomTypesInput = document.getElementById("roomTypesInput");
+    const roomTypeList = document.getElementById("roomTypeList");
+    const roomChips = document.getElementById("roomChips");
+    const roomClearBtn = document.getElementById("roomClearBtn");
+    const roomApplyBtn = document.getElementById("roomApplyBtn");
+    const roomTypeHint = document.getElementById("roomTypeHint");
+
+    // =============================
+    // HELPERS
+    // =============================
+    function escapeHtml(s){
+      return String(s)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    // ทำให้รูปหน้าปกแสดงได้ถูก และมีรูปสำรองเมื่อข้อมูลว่าง
+    function coverUrl(p){
+      const path = (p.cover_image_path || "").trim();
+      if(!path) return DEFAULT_IMG;
+      return "/static/" + path.replace(/^\/+/, "");
+    }
+
+    function bedIconSVG(){
+      return `
+        <span class="icon-muted" aria-hidden="true" style="display:inline-flex; align-items:center;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M2 3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v5h.5A1.5 1.5 0 0 1 16 9.5V14h-1v-2H1v2H0V9.5A1.5 1.5 0 0 1 1.5 8H2V3zm1 5h10V3a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v5z"/>
+          </svg>
+        </span>
+      `;
+    }
+
+    function pinIconSVG(){
+      return `
+        <span class="icon-danger" aria-hidden="true" style="display:inline-flex; align-items:center;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M8 16s6-5.686 6-10A6 6 0 0 0 2 6c0 4.314 6 10 6 10zm0-7a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/>
+          </svg>
+        </span>
+      `;
+    }
+
+    // ตัดว่าง คอมมา เรียงไม่ซ้ำ เริ่ม สตู ต่อเลขห้องนอน
+    function formatRoomType(roomType){
+      if(!roomType) return "-";
+      const parts = String(roomType).split(",").map(s => s.trim()).filter(Boolean);
+      const nums = new Set();
+      let hasStudio = false;
+
+      for(const p of parts){
+        if (/studio/i.test(p)) hasStudio = true;
+        const m = p.match(/(\d+)\s*Bedroom/i);
+        if (m) nums.add(Number(m[1]));
+      }
+
+      const sorted = Array.from(nums).sort((a,b)=>a-b);
+      const out = [];
+      if (hasStudio) out.push("Studio");
+      if (sorted.length) out.push(sorted.join(", "));
+      return out.length ? out.join(", ") : roomType;
+    }
+
+    // =============================
+    // PROJECT CARD RENDER
+    // =============================
+
+    // เเม่เเบบการ์ด
+    function makeCardHTML(p){
+      return `
+        <div class="col-md-4 mb-4">
+          <div class="card project-card h-100">
+            <img class="project-cover"
+                 src="${coverUrl(p)}"
+                 alt="cover"
+                 onerror="this.onerror=null;this.src='${DEFAULT_IMG}';" />
+
+            <div class="card-body p-4">
+              <div class="project-title">${p.name ?? ""}</div>
+
+              <div class="d-flex align-items-center gap-2 text-muted small mb-2">
+                ${bedIconSVG()}
+                <span>${formatRoomType(p.room_type)}</span>
+              </div>
+
+              <div class="project-loc">
+                ${pinIconSVG()}
+                <span>${p.district ?? "-"}</span>
+              </div>
+
+              <a href="/project/${p.project_id}" class="btn btn-primary btn-detail">
+                ดูรายละเอียด
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // วนลูปสร้างการ์ดจากข้อมูลที่โหลดมา
+    function renderProjects(list){
+      (list || []).forEach(p => projectRow.insertAdjacentHTML("beforeend", makeCardHTML(p)));
+    }
+
+    // =============================
+    // PAGINATION
+    // =============================
+
+    // เเสดงรายการที่เหลือ 0 ซ่อน
+    function updateRemain(){
+      const remain = Math.max(0, total - offset);
+      remainCountEl.textContent = remain;
+      moreBtn.style.display = (remain === 0) ? "none" : "inline-block";
+    }
+
+    // สร้าง URLSearchParams จากฟิลเตอ รอส่ง Backend
+    function buildParams(){
+      const params = new URLSearchParams();
+      const name = (projectNameInput.value || "").trim();
+      const district = (districtSelect.value || "").trim();
+      const nearby = (nearbySelect.value || "").trim();
+      const room_types = (roomTypesInput.value || "").trim();
+
+      if (name) params.set("name", name);
+      if (district) params.set("district", district);
+      if (nearby) params.set("nearby", nearby);
+      if (room_types) params.set("room_types", room_types);
+
+      return params;
+    }
+
+    // เก็บ total
+    async function fetchMeta(){
+      const params = buildParams();
+      const res = await fetch(`/api/projects/meta?${params.toString()}`);
+      const data = await res.json();
+      total = data.total || 0;
+      updateRemain();
+    }
+
+    // โหลดข้อมูลแบบทีละชุดโดยไม่ต้องรีเฟรชหน้า
+    async function loadMore(){
+      moreBtn.disabled = true;
+      try{
+        const params = buildParams();
+        params.set("offset", String(offset));
+        params.set("limit", String(limit));
+
+        const res = await fetch(`/api/projects?${params.toString()}`);
+        const data = await res.json();
+        const items = data.projects || [];
+        renderProjects(items);
+        offset += items.length;
+        updateRemain();
+      }catch(e){
+        console.error(e);
+      }finally{
+        moreBtn.disabled = false;
+      }
+    }
+
+    moreBtn.addEventListener("click", loadMore);
+
+    // =============================
+    // FILTER OPTIONS
+    // =============================
+
+    // โหลดฟิวเตอจากbackไปหยอดประปุก
+    async function loadFilterOptions(){
+      const res = await fetch("/api/filters/options");
+      const data = await res.json();
+
+      (data.districts || []).forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d;
+        opt.textContent = d;
+        districtSelect.appendChild(opt);
+      });
+
+      (data.nearbys || []).forEach(n => {
+        const opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = n;
+        nearbySelect.appendChild(opt);
+      });
+
+      roomTypeOptions = data.room_types || [];
+      renderRoomTypeModal(roomTypeOptions);
+    }
+
+    // =============================
+    // ROOM TYPE MODAL + CHIPS
+    // =============================
+
+    // หน้าที่คืออ่านสถานะการเลือกปัจจุบันออกมาใช้งาน
+    function getSelectedRoomTypes(){
+      const raw = (roomTypesInput.value || "").trim();
+      if(!raw) return [];
+      return raw.split(",").map(x => x.trim()).filter(Boolean);
+    }
+
+    // บันทึกค่าที่เลือก + ชิป
+    function setSelectedRoomTypes(list){
+      const cleaned = (list || []).map(x => x.trim()).filter(Boolean);
+      roomTypesInput.value = cleaned.join(", ");
+      renderChips(cleaned);
+
+      if(cleaned.length){
+        roomTypeHint.textContent = `(เลือก ${cleaned.length})`;
+      }else{
+        roomTypeHint.textContent = "";
+      }
+    }
+
+    // วาดรายการให้เลือกใน modal แบบ dynamic
+    function renderRoomTypeModal(options){
+      roomTypeList.innerHTML = "";
+      const selected = getSelectedRoomTypes();
+
+      if(!options.length){
+        roomTypeList.innerHTML = `<div class="text-muted">ยังไม่มีตัวเลือก (room_type ว่าง)</div>`;
+        return;
+      }
+      options.forEach((t, idx) => {
+        const id = `rt_${idx}`;
+        const checked = selected.includes(t);
+
+        const item = document.createElement("label");
+        item.className = "d-flex align-items-center justify-content-between p-2 border rounded-3";
+        item.style.cursor = "pointer";
+
+        item.innerHTML = `
+          <div class="d-flex align-items-center gap-2">
+            <input class="form-check-input" type="checkbox" id="${id}" value="${escapeHtml(t)}" ${checked ? "checked": ""}>
+            <span>${escapeHtml(t)}</span>
+          </div>
+        `;
+
+        roomTypeList.appendChild(item);
+      });
+    }
+
+// แสดงสิ่งที่เลือกไว้ให้ผู้ใช้เห็น และลบได้ทีละรายการ
+    function renderChips(list){
+      roomChips.innerHTML = "";
+      (list || []).forEach((t) => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.innerHTML = `${escapeHtml(t)} <span class="x" title="ลบ">×</span>`;
+        chip.querySelector(".x").addEventListener("click", () => {
+          const next = getSelectedRoomTypes().filter(x => x !== t);
+          setSelectedRoomTypes(next);
+          renderRoomTypeModal(roomTypeOptions);
+        });
+        roomChips.appendChild(chip);
+      });
+    }
+
+    roomClearBtn.addEventListener("click", () => {
+      setSelectedRoomTypes([]);
+      renderRoomTypeModal(roomTypeOptions);
+    });
+
+    roomApplyBtn.addEventListener("click", () => {
+      const checked = Array.from(roomTypeList.querySelectorAll("input[type=checkbox]:checked"))
+        .map(el => el.value);
+      setSelectedRoomTypes(checked);
+    });
+
+    // =============================
+    // AUTOCOMPLETE
+    // =============================
+
+    projectNameInput.addEventListener("input", () => {
+      clearTimeout(acTimer);
+      const term = projectNameInput.value.trim();
+      if(!term){
+        hideAC();
+        return;
+      }
+      acTimer = setTimeout(() => fetchSuggest(term), 180);
+    });
+
+    document.addEventListener("click", (e) => {
+      if(!acList.contains(e.target) && e.target !== projectNameInput){
+        hideAC();
+      }
+    });
+
+    projectNameInput.addEventListener("keydown", (e) => {
+      if(e.key === "Escape") hideAC();
+    });
+
+      
+    async function fetchSuggest(term){
+      try{
+        const res = await fetch(`/api/projects/suggest?term=${encodeURIComponent(term)}`);
+        const data = await res.json();
+        const items = data.suggestions || [];
+        renderAC(items);
+      }catch(e){
+        console.error(e);
+        hideAC();
+      }
+    }
+
+    function renderAC(items){
+      if(!items.length){
+        hideAC();
+        return;
+      }
+      acList.innerHTML = "";
+      items.forEach(name => {
+        const div = document.createElement("div");
+        div.className = "ac-item";
+        div.textContent = name;
+        div.addEventListener("click", () => {
+          projectNameInput.value = name;
+          hideAC();
+        });
+        acList.appendChild(div);
+      });
+      acList.style.display = "block";
+    }
+
+    function hideAC(){
+      acList.style.display = "none";
+      acList.innerHTML = "";
+    }
+
+    // =============================
+    // INIT
+    // =============================
+    function applyInitialFilters(){
+      projectNameInput.value = (filters.name || "");
+      setSelectedRoomTypes(filters.room_types || []);
+    }
+
+    async function init(){
+      applyInitialFilters();
+      await loadFilterOptions();
+
+      if(filters.district) districtSelect.value = filters.district;
+      if(filters.nearby) nearbySelect.value = filters.nearby;
+
+      if(!initialProjects || initialProjects.length === 0){
+        emptyBox.classList.remove("d-none");
+        moreBtn.style.display = "none";
+      }else{
+        renderProjects(initialProjects);
+        await fetchMeta();
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

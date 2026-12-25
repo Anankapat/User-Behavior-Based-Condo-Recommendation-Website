@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<!-- Template: my_listings.html | formatted for readability (no behavior changes) -->
+
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>รายการของฉัน</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+
+  <!-- ================================================== -->
+  <!-- Page Styles -->
+  <!-- ================================================== -->
+
+  <style>
+    body{
+      font-family:'Prompt',sans-serif;
+      background:#f6f7fb;
+    }
+
+    .navbar{
+      background:#fff;
+      box-shadow:0 2px 10px rgba(0,0,0,.06);
+    }
+    .navbar .nav-link{
+      color:#333;
+      font-weight:500;
+      text-align:center;
+      line-height:1.15;
+      border-radius:12px;
+      padding:.45rem .7rem;
+    }
+    .navbar .nav-link.active{
+      color:#118C4F;
+      background:rgba(17,140,79,.08);
+    }
+
+    .wrap{
+      max-width:1100px;
+      margin:28px auto 60px;
+    }
+
+    .cardx{
+      background:#fff;
+      border:0;
+      border-radius:18px;
+      box-shadow:0 10px 24px rgba(0,0,0,.06);
+    }
+
+    .section-title{
+      font-size:1.15rem;
+      font-weight:600;
+      margin-bottom:0;
+    }
+
+    .subtext{
+      color:#6b7280;
+      font-size:.92rem;
+    }
+
+    .badge-soft{
+      padding:.45rem .75rem;
+      border-radius:999px;
+      font-weight:500;
+      font-size:.85rem;
+    }
+
+    .thumb{
+      width:84px;
+      height:64px;
+      object-fit:cover;
+      border-radius:12px;
+      background:#eee;
+      border:1px solid #e5e7eb;
+    }
+
+    .empty-box{
+      border:1px dashed #d1d5db;
+      border-radius:16px;
+      padding:24px;
+      text-align:center;
+      color:#6b7280;
+      background:#fafafa;
+    }
+
+    .table thead th{
+      color:#6b7280;
+      font-weight:500;
+      border-top:0;
+      white-space:nowrap;
+    }
+
+    .title-page{
+      font-size:1.5rem;
+      font-weight:600;
+      margin-bottom:.25rem;
+    }
+
+    .action-btn{
+      border-radius:14px;
+      font-weight:500;
+    }
+
+    .tab-filter{
+      background:#fff;
+      border:0;
+      border-radius:18px;
+      box-shadow:0 10px 24px rgba(0,0,0,.06);
+      padding:12px;
+    }
+    .tab-filter .nav-pills .nav-link{
+      border-radius:999px;
+      font-weight:500;
+      color:#374151;
+      padding:.55rem 1rem;
+    }
+    .tab-filter .nav-pills .nav-link.active{
+      background:#118C4F;
+      color:#fff;
+    }
+
+    .table-actions{
+      min-width: 180px;
+    }
+
+    .contact-admin-box{
+      color:#6b7280;
+      font-size:.87rem;
+      line-height:1.4;
+    }
+
+    .inline-form{
+      margin:0;
+    }
+
+    @media (max-width: 768px){
+      .wrap{
+        padding:0 12px;
+      }
+      .navbar .container{
+        flex-wrap:wrap;
+        gap:10px;
+      }
+      .navbar-nav{
+        gap:.5rem !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========================================================= -->
+<!-- 1) LOGOUT MODAL                                           -->
+<!-- หน้าที่: ยืนยันก่อนออกจากระบบ                             -->
+<!-- ========================================================= -->
+
+<!-- Logout Modal -->
+
+<!-- ================================================== -->
+<!-- Modal: logoutModal -->
+<!-- ================================================== -->
+
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+
+  <!-- ================================================== -->
+  <!-- Modal: modal -->
+  <!-- ================================================== -->
+
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:18px; overflow:hidden;">
+      <div class="modal-header" style="border-bottom:1px solid #e5e7eb;">
+        <h5 class="modal-title" id="logoutModalLabel" style="font-weight:600;">ยืนยันการออกจากระบบ</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" style="color:#374151;">
+        ต้องการออกจากระบบใช่ไหม?
+      </div>
+
+      <!-- ================================================== -->
+      <!-- Modal: modal -->
+      <!-- ================================================== -->
+
+      <div class="modal-footer" style="border-top:1px solid #e5e7eb;">
+        <button type="button" class="btn btn-secondary action-btn" data-bs-dismiss="modal">ยกเลิก</button>
+        <a href="{{ url_for('logout') }}" class="btn btn-success action-btn"
+           style="border:none;background:#118C4F;">ออกจากระบบ</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- 2) NAVBAR                                                 -->
+<!-- หน้าที่: เมนูหลักของระบบ + ปุ่มออกจากระบบ                -->
+<!-- ========================================================= -->
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container d-flex justify-content-between align-items-center">
+
+    <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('home') }}">
+      <img src="{{ url_for('static', filename='image/Logo.png') }}" alt="Logo" style="height:60px;">
+      <span class="fs-4 text-primary ms-2"></span>
+    </a>
+
+    <ul class="navbar-nav d-flex flex-row gap-3">
+      <li class="nav-item">
+        <a class="nav-link {% if request.endpoint == 'home' %}active{% endif %}"
+           href="{{ url_for('home') }}">🏠<br>หน้าแรก</a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link {% if request.endpoint == 'listings_page' or request.path.startswith('/listings') or request.path.startswith('/listing') %}active{% endif %}"
+           href="{{ url_for('listings_page') }}">📣<br>ประกาศ</a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link {% if request.endpoint in ['recommend_page', 'recommend'] or request.path.startswith('/recommend') %}active{% endif %}"
+           href="{{ url_for('recommend_page') }}">✨<br>Recommend</a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link {% if request.endpoint == 'wishlist_page' or request.path.startswith('/wishlist') %}active{% endif %}"
+           href="{{ url_for('wishlist_page') }}">💖<br>Wishlist</a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link active" href="{{ url_for('my_listings') }}">📂<br>รายการของฉัน</a>
+      </li>
+
+      <li class="nav-item">
+        <a class="nav-link {% if request.path.startswith('/profile') or request.endpoint == 'profile' %}active{% endif %}"
+           href="{{ url_for('profile') }}">👤<br>โปรไฟล์</a>
+      </li>
+    </ul>
+
+    <div class="d-flex align-items-center gap-3">
+      <span class="fw-semibold">{{ session.get('user_name','') }}</span>
+      <a href="#" class="btn btn-outline-danger action-btn"
+         data-bs-toggle="modal" data-bs-target="#logoutModal">
+        ออกจากระบบ
+      </a>
+    </div>
+
+  </div>
+</nav>
+
+<!-- ========================================================= -->
+<!-- 3) MACRO: LISTINGS SECTION                                -->
+<!-- หน้าที่: ใช้ render ตาราง "ประกาศของฉัน" ซ้ำในหลายแท็บ    -->
+<!-- ========================================================= -->
+{% macro render_listings_section(listings) %}
+<div class="cardx p-3 p-md-4 mb-4">
+
+  <!-- ================================================== -->
+  <!-- Main Content -->
+  <!-- ================================================== -->
+
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+      <div class="section-title">ประกาศของฉัน</div>
+      <div class="subtext">รายการประกาศที่คุณสร้างไว้ในระบบ</div>
+    </div>
+    <span class="badge text-bg-light">{{ listings|length }} รายการ</span>
+  </div>
+
+  {% if listings and listings|length > 0 %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>โครงการ</th>
+            <th>ประเภท</th>
+            <th>ห้อง</th>
+            <th>ขนาด</th>
+            <th>ราคา</th>
+            <th>สถานะ</th>
+            <th>วันที่สร้าง</th>
+            <th>รายละเอียด</th>
+            <th>การจัดการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- วนแสดงประกาศของผู้ใช้ทีละรายการ -->
+          {% for x in listings %}
+            <tr>
+              <td>
+                <div class="fw-semibold">{{ x.project_name }}</div>
+                <div class="subtext">ประเภทห้อง: {{ x.room_type or '-' }}</div>
+              </td>
+
+              <td class="text-nowrap">
+                {% if x.listing_type == 'sale' %}
+                  <span class="badge bg-primary-subtle text-primary-emphasis badge-soft">ขาย</span>
+                {% elif x.listing_type == 'rent' %}
+                  <span class="badge bg-success-subtle text-success-emphasis badge-soft">เช่า</span>
+                {% else %}
+                  <span class="badge bg-secondary badge-soft">{{ x.listing_type or '-' }}</span>
+                {% endif %}
+              </td>
+
+              <td class="text-nowrap">
+                🛏️ {{ x.bedrooms if x.bedrooms is not none else '-' }}
+                /
+                🛁 {{ x.bathroom if x.bathroom is not none else '-' }}
+              </td>
+
+              <td class="text-nowrap">
+                {{ x.size_sqm if x.size_sqm is not none else '-' }} ตร.ม.
+              </td>
+
+              <td class="text-nowrap fw-semibold">
+                ฿ {{ "{:,.0f}".format(x.price or 0) }}
+              </td>
+
+              <td>
+                {% if x.approval_status == 'approved' %}
+                  <span class="badge bg-success">อนุมัติแล้ว</span>
+                {% elif x.approval_status == 'pending' %}
+                  <span class="badge bg-warning text-dark">รออนุมัติ</span>
+                {% elif x.approval_status == 'rejected' %}
+                  <span class="badge bg-danger">ไม่อนุมัติ</span>
+                  {% if x.reject_reason %}
+                    <div class="subtext mt-1">เหตุผล: {{ x.reject_reason }}</div>
+                  {% endif %}
+                {% else %}
+                  <span class="badge bg-secondary">{{ x.approval_status }}</span>
+                {% endif %}
+              </td>
+
+              <td class="text-nowrap">{{ x.created_at or '-' }}</td>
+
+              <td class="text-nowrap">
+                {% if x.approval_status == 'approved' %}
+                  <a href="{{ url_for('listing_detail', listing_id=x.listing_id) }}"
+                     class="btn btn-sm btn-outline-primary rounded-pill">
+                    ดูรายละเอียด
+                  </a>
+                {% else %}
+                  <span class="subtext">-</span>
+                {% endif %}
+              </td>
+
+              <td class="table-actions">
+                {% if x.approval_status in ['pending', 'rejected'] %}
+                  <form method="POST"
+                        action="{{ url_for('my_delete_listing', listing_id=x.listing_id) }}"
+                        class="inline-form"
+                        onsubmit="return confirm('ยืนยันการลบประกาศนี้?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                      <i class="bi bi-trash3 me-1"></i>ลบประกาศ
+                    </button>
+                  </form>
+                {% elif x.approval_status == 'approved' %}
+                  <div class="contact-admin-box">
+                    หากต้องการนำประกาศออก<br>กรุณาติดต่อแอดมิน
+                  </div>
+                {% else %}
+                  <span class="subtext">-</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-box">
+      <div class="mb-2"><i class="bi bi-megaphone" style="font-size:1.4rem;"></i></div>
+      ยังไม่มีประกาศของคุณ
+    </div>
+  {% endif %}
+</div>
+{% endmacro %}
+
+<!-- ========================================================= -->
+<!-- 4) MACRO: PROJECT REQUESTS SECTION                        -->
+<!-- หน้าที่: ใช้ render ตาราง "โครงการที่ขอเสนอ" ซ้ำในหลายแท็บ -->
+<!-- ========================================================= -->
+{% macro render_project_requests_section(project_requests) %}
+<div class="cardx p-3 p-md-4 mb-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+      <div class="section-title">โครงการที่ขอเสนอ</div>
+      <div class="subtext">รายการโครงการที่คุณส่งให้แอดมินตรวจสอบ</div>
+    </div>
+    <span class="badge text-bg-light">{{ project_requests|length }} รายการ</span>
+  </div>
+
+  {% if project_requests and project_requests|length > 0 %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>รูป</th>
+            <th>ชื่อโครงการ</th>
+            <th>เขต</th>
+            <th>ประเภทห้อง</th>
+            <th>สถานะ</th>
+            <th>วันที่ส่ง</th>
+            <th>ตรวจสอบล่าสุด</th>
+            <th>การจัดการ</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- วนแสดงโครงการที่ผู้ใช้เคยส่งขออนุมัติทีละรายการ -->
+          {% for r in project_requests %}
+            <tr>
+              <td>
+                <img src="{{ r.cover_image_url }}"
+                     class="thumb"
+                     onerror="this.onerror=null;this.src='{{ url_for('static', filename='image/no-image.jpg') }}';">
+              </td>
+
+              <td>
+                <div class="fw-semibold">{{ r.name }}</div>
+                {% if r.location %}
+                  <div class="subtext">{{ r.location }}</div>
+                {% endif %}
+              </td>
+
+              <td class="text-nowrap">{{ r.district or '-' }}</td>
+              <td>{{ r.room_type or '-' }}</td>
+
+              <td>
+                {% if r.status == 'approved' %}
+                  <span class="badge bg-success">อนุมัติแล้ว</span>
+                {% elif r.status == 'pending' %}
+                  <span class="badge bg-warning text-dark">รอตรวจสอบ</span>
+                {% elif r.status == 'rejected' %}
+                  <span class="badge bg-danger">ไม่อนุมัติ</span>
+                  {% if r.admin_note %}
+                    <div class="subtext mt-1">เหตุผล: {{ r.admin_note }}</div>
+                  {% endif %}
+                {% else %}
+                  <span class="badge bg-secondary">{{ r.status }}</span>
+                {% endif %}
+              </td>
+
+              <td class="text-nowrap">{{ r.created_at or '-' }}</td>
+              <td class="text-nowrap">{{ r.reviewed_at or '-' }}</td>
+
+              <td class="table-actions">
+                {% if r.status == 'pending' %}
+                  <form method="POST"
+                        action="{{ url_for('user_cancel_project_request', request_id=r.request_id) }}"
+                        class="inline-form"
+                        onsubmit="return confirm('ยืนยันการยกเลิกคำขอนี้?');">
+                    <button type="submit" class="btn btn-sm btn-outline-warning rounded-pill">
+                      <i class="bi bi-x-circle me-1"></i>ยกเลิกคำขอ
+                    </button>
+                  </form>
+
+                {% elif r.status == 'rejected' %}
+                  <form method="POST"
+                        action="{{ url_for('user_delete_project_request', request_id=r.request_id) }}"
+                        class="inline-form"
+                        onsubmit="return confirm('ยืนยันการลบคำขอนี้?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill">
+                      <i class="bi bi-trash3 me-1"></i>ลบคำขอ
+                    </button>
+                  </form>
+
+                {% elif r.status == 'approved' %}
+                  <div class="contact-admin-box">
+                    หากต้องการนำโครงการออก<br>กรุณาติดต่อแอดมิน
+                  </div>
+
+                {% else %}
+                  <span class="subtext">-</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-box">
+      <div class="mb-2"><i class="bi bi-buildings" style="font-size:1.4rem;"></i></div>
+      ยังไม่มีรายการโครงการที่ขอเสนอ
+    </div>
+  {% endif %}
+</div>
+{% endmacro %}
+
+<!-- ========================================================= -->
+<!-- 5) PAGE HEADER + ACTION BUTTONS                           -->
+<!-- หน้าที่: หัวข้อหน้า + ปุ่มไปลงประกาศ/ขอเสนอโครงการ       -->
+<!-- ========================================================= -->
+<div class="wrap">
+
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div>
+      <div class="title-page">รายการของฉัน</div>
+      <div class="subtext">ดูประกาศของตัวเองและโครงการที่เคยขอเสนอ</div>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{{ url_for('listing_new') }}" class="btn btn-success action-btn">
+        <i class="bi bi-plus-circle me-1"></i> ลงประกาศ
+      </a>
+      <a href="{{ url_for('project_request_form') }}" class="btn btn-outline-primary action-btn">
+        <i class="bi bi-building-add me-1"></i> ขอเสนอโครงการ
+      </a>
+      <a href="{{ url_for('home') }}" class="btn btn-outline-secondary action-btn">
+        กลับหน้าแรก
+      </a>
+    </div>
+  </div>
+
+    <!-- ======================================================= -->
+  <!-- 6) FLASH MESSAGE                                         -->
+  <!-- หน้าที่: แสดงข้อความแจ้งผลจาก backend                   -->
+  <!-- ======================================================= -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+    <!-- ======================================================= -->
+  <!-- 7) TAB FILTER                                            -->
+  <!-- หน้าที่: สลับมุมมองระหว่าง ทั้งหมด / ประกาศ / โครงการ -->
+  <!-- ======================================================= -->
+  <!-- Tabs -->
+  <div class="tab-filter mb-4">
+    <ul class="nav nav-pills justify-content-center gap-2" id="myItemsTab" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-all-btn" data-bs-toggle="pill"
+                data-bs-target="#tab-all" type="button" role="tab" aria-controls="tab-all" aria-selected="true">
+          ทั้งหมด
+        </button>
+      </li>
+
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-listings-btn" data-bs-toggle="pill"
+                data-bs-target="#tab-listings" type="button" role="tab" aria-controls="tab-listings" aria-selected="false">
+          ประกาศของฉัน
+        </button>
+      </li>
+
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-projects-btn" data-bs-toggle="pill"
+                data-bs-target="#tab-projects" type="button" role="tab" aria-controls="tab-projects" aria-selected="false">
+          โครงการที่ขอเสนอ
+        </button>
+      </li>
+    </ul>
+  </div>
+
+    <!-- ======================================================= -->
+  <!-- 8) TAB CONTENTS                                          -->
+  <!-- หน้าที่: พื้นที่แสดงข้อมูลจริงตามแท็บที่เลือก         -->
+  <!-- ======================================================= -->
+  <!-- Tab Contents -->
+  <div class="tab-content" id="myItemsTabContent">
+
+    <!-- ทั้งหมด -->
+    <div class="tab-pane fade show active" id="tab-all" role="tabpanel" aria-labelledby="tab-all-btn" tabindex="0">
+      {{ render_listings_section(listings) }}
+      {{ render_project_requests_section(project_requests) }}
+    </div>
+
+    <!-- ประกาศของฉัน -->
+    <div class="tab-pane fade" id="tab-listings" role="tabpanel" aria-labelledby="tab-listings-btn" tabindex="0">
+      {{ render_listings_section(listings) }}
+    </div>
+
+    <!-- โครงการที่ขอเสนอ -->
+    <div class="tab-pane fade" id="tab-projects" role="tabpanel" aria-labelledby="tab-projects-btn" tabindex="0">
+      {{ render_project_requests_section(project_requests) }}
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- ================================================== -->
+<!-- ================================================== -->
+<!-- 9) SCRIPTS                                          -->
+<!-- หน้าที่: โหลด Bootstrap JS สำหรับ modal / tabs / pills -->
+<!-- ================================================== -->
+
+<!-- Scripts -->
+<!-- ================================================== -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

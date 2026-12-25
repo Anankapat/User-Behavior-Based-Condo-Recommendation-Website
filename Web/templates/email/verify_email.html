@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="th">
+<head><meta charset="utf-8"></head>
+<body style="font-family: Arial, sans-serif;">
+  <h2>ยืนยันอีเมลสมัครสมาชิก</h2>
+  <p>กรุณากดลิงก์ด้านล่างเพื่อยืนยันอีเมล (หมดอายุ {{ minutes }} นาที)</p>
+
+  <p>
+    <a href="{{ verify_link }}"
+       style="display:inline-block;padding:10px 16px;background:#198754;color:#fff;text-decoration:none;border-radius:6px;">
+      ยืนยันอีเมล
+    </a>
+  </p>
+
+  <p>หากปุ่มกดไม่ได้ ให้คัดลอกลิงก์นี้:</p>
+  <p>{{ verify_link }}</p>
+
+  <hr>
+  <small>© {{ year }} Condo Recommender</small>
+</body>
+</html>

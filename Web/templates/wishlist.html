@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<!-- Template: wishlist.html | reordered for readability (no behavior changes) -->
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wishlist</title>
+
+  <!-- ================================================== -->
+  <!-- Vendor CSS -->
+  <!-- ================================================== -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- ================================================== -->
+  <!-- Page Styles -->
+  <!-- ================================================== -->
+  <style>
+    body{ font-family:'Prompt',sans-serif; background:#f6f7fb; }
+
+    .navbar{ background:#fff; box-shadow:0 2px 4px rgba(0,0,0,.1); }
+    .navbar .nav-link{
+      color:#333;
+      font-weight:500;
+      text-align:center;
+      line-height:1.1;
+      padding:8px 12px;
+      border-radius:12px;
+      transition: background .15s ease, transform .15s ease;
+    }
+    .navbar .nav-link:hover{ background:#f6f7fb; }
+    .navbar .nav-link.active{
+      color:#111;
+      font-weight:700;
+      background:#f3f4f6;
+    }
+
+    .wrap{ max-width:1120px; margin:18px auto 80px; padding:0 12px; }
+
+    .cardy{
+      position:relative;
+      height:100%;
+      border:0;
+      border-radius:18px;
+      overflow:hidden;
+      background:#fff;
+      box-shadow:0 10px 22px rgba(0,0,0,.06);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .cardy:hover{ transform:translateY(-3px); box-shadow:0 14px 28px rgba(0,0,0,.10); }
+
+    .cover,
+    .recent-card .rc-cover{
+      width:100%;
+      object-fit:cover;
+      background:#eee;
+      display:block;
+    }
+    .cover{ height:190px; }
+    .recent-card .rc-cover{ height:160px; }
+
+    .badge-pill{ border-radius:999px; font-weight:600; padding:6px 10px; }
+    .muted{ color:#6c757d; font-size:.92rem; }
+    .btn-round{ border-radius:14px; }
+
+    .rm-btn{
+      position:absolute;
+      top:10px;
+      right:10px;
+      width:40px;
+      height:40px;
+      border-radius:999px;
+      border:1px solid rgba(0,0,0,.08);
+      background:rgba(255,255,255,.92);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+    }
+    .rm-btn i{ font-size:18px; color:#e11d48; }
+    .rm-btn:disabled{ opacity:.6; cursor:not-allowed; }
+
+    .empty{
+      background:#fff;
+      border:1px dashed rgba(0,0,0,.15);
+      border-radius:16px;
+      padding:18px;
+      color:#6c757d;
+      text-align:center;
+    }
+
+    .recent-wrap{
+      background:#fff;
+      border:1px solid rgba(0,0,0,.06);
+      border-radius:18px;
+      box-shadow:0 10px 22px rgba(0,0,0,.06);
+      padding:14px;
+      margin-bottom:18px;
+    }
+    .recent-row{
+      display:flex;
+      gap:14px;
+      overflow-x:auto;
+      padding-bottom:6px;
+      scroll-snap-type:x mandatory;
+    }
+    .recent-row::-webkit-scrollbar{ height:8px; }
+    .recent-row::-webkit-scrollbar-thumb{ background:#e5e7eb; border-radius:999px; }
+
+    .recent-card{
+      position:relative;
+      flex:0 0 300px;
+      border:1px solid rgba(0,0,0,.06);
+      border-radius:16px;
+      overflow:hidden;
+      background:#fff;
+      scroll-snap-align:start;
+      box-shadow:0 8px 18px rgba(0,0,0,.06);
+      text-decoration:none;
+      color:inherit;
+    }
+    .recent-card .rc-title{
+      font-weight:700;
+      color:#111827;
+      line-height:1.25;
+      font-size:1.02rem;
+    }
+    .recent-card .rc-muted{ color:#6c757d; font-size:.9rem; }
+    .recent-card .rc-price{ font-weight:900; color:#111827; font-size:1.05rem; }
+  </style>
+</head>
+<body>
+
+{% set fallback = url_for('static', filename='image/no-image.jpg') %}
+
+<!-- ================================================== -->
+<!-- Logout Modal -->
+<!-- ================================================== -->
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:18px; overflow:hidden;">
+      <div class="modal-header" style="border-bottom:1px solid #e5e7eb;">
+        <h5 class="modal-title" id="logoutModalLabel" style="font-weight:600;">ยืนยันการออกจากระบบ</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body" style="color:#374151;">
+        ต้องการออกจากระบบใช่ไหม?
+      </div>
+
+      <div class="modal-footer" style="border-top:1px solid #e5e7eb;">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius:14px;">
+          ยกเลิก
+        </button>
+        <a href="{{ url_for('logout') }}" class="btn btn-success" style="border:none;border-radius:14px;background:#118C4F;">
+          ออกจากระบบ
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================== -->
+<!-- Navbar -->
+<!-- ================================================== -->
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container d-flex justify-content-between align-items-center">
+    <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('home') }}">
+      <img src="{{ url_for('static', filename='image/Logo.png') }}" alt="Logo" style="height:60px;">
+      <span class="fs-4 ms-2"></span>
+    </a>
+
+    <ul class="navbar-nav d-flex flex-row gap-4">
+      <li class="nav-item">
+        <a class="nav-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}">🏠<br>หน้าเเรก</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-center {% if request.endpoint == 'listings_page' or request.path.startswith('/listings') or request.path.startswith('/listing') %}active{% endif %}" href="{{ url_for('listings_page') }}">📣<br>ประกาศ</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if request.endpoint in ['recommend_page','recommend'] or request.path.startswith('/recommend') %}active{% endif %}" href="{{ url_for('recommend_page') }}">✨<br>Recommend</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if request.endpoint == 'wishlist_page' or request.path.startswith('/wishlist') %}active{% endif %}" href="{{ url_for('wishlist_page') }}">💖<br>Wishlist</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-center {% if request.endpoint == 'my_listings' or request.path.startswith('/my/listings') %}active{% endif %}" href="{{ url_for('my_listings') }}">📂<br>รายการของฉัน</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if request.path.startswith('/profile') or request.endpoint == 'profile' %}active{% endif %}" href="{{ url_for('profile') }}">👤<br>โปรไฟล์</a>
+      </li>
+    </ul>
+
+    <div class="d-flex align-items-center gap-3">
+      <span class="fw-semibold">{{ session.get('user_name','') }}</span>
+      <a href="#" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#logoutModal">
+        ออกจากระบบ
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ================================================== -->
+<!-- Main Content -->
+<!-- ================================================== -->
+<div class="wrap">
+
+  <!-- ================================================== -->
+  <!-- Page Header -->
+  <!-- ================================================== -->
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <div class="fs-4 fw-bold">Wishlist</div>
+      <div class="text-muted">ประกาศที่คุณบันทึกไว้</div>
+    </div>
+    <a href="{{ url_for('listings_page') }}" class="btn btn-outline-secondary" style="border-radius:14px;">
+      <i class="bi bi-arrow-left"></i> กลับหน้าประกาศ
+    </a>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- Recently Viewed -->
+  <!-- ================================================== -->
+  <div class="recent-wrap">
+    <div class="d-flex align-items-center justify-content-between mb-2">
+      <div class="fw-bold">เพิ่งดูเร็วๆนี้</div>
+      <button type="button" class="btn btn-sm btn-outline-secondary" style="border-radius:12px;" id="clearRecentBtn">
+        ล้างประวัติ
+      </button>
+    </div>
+
+    <div id="recentRow" class="recent-row"></div>
+    <div id="recentEmpty" class="text-muted small d-none">ยังไม่มีรายการที่เพิ่งดู</div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- Wishlist Grid -->
+  <!-- ================================================== -->
+  {% if listings and listings|length > 0 %}
+    <div class="row g-3" id="wlGrid">
+      {% for l in listings %}
+        <div class="col-12 col-md-6 col-lg-4" id="card_{{ l.listing_id }}">
+          <div class="cardy">
+            <button class="rm-btn" type="button" data-listing-id="{{ l.listing_id }}" title="ลบออกจาก Wishlist">
+              <i class="bi bi-heart-fill"></i>
+            </button>
+
+            <img class="cover"
+                 src="{{ l.card_image or fallback }}"
+                 onerror="this.onerror=null;this.src='{{ fallback }}';"
+                 alt="cover">
+
+            <div class="p-3">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div class="fw-semibold text-dark text-truncate" style="max-width:210px;">
+                  {{ l.project_name }}
+                </div>
+
+                {% if (l.listing_type or '')|lower == 'sale' %}
+                  <span class="badge text-bg-success badge-pill">ขาย</span>
+                {% else %}
+                  <span class="badge text-bg-primary badge-pill">เช่า</span>
+                {% endif %}
+              </div>
+
+              <div class="muted mt-1"><i class="bi bi-geo-alt"></i> {{ l.district or '-' }}</div>
+              <div class="muted mt-1"><i class="bi bi-person"></i> ผู้ลงประกาศ: {{ l.owner_name or '-' }}</div>
+
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <div class="fw-bold text-dark" style="font-size:1.15rem;">
+                  ฿ {{ "{:,.0f}".format(l.price|float) }}
+                  {% if (l.listing_type or '')|lower == 'rent' %}
+                    <span class="muted fw-normal">/เดือน</span>
+                  {% endif %}
+                </div>
+
+                <div class="muted">
+                  🛏️ {{ l.bedrooms if l.bedrooms is not none else '-' }}
+                  • 🛁 {{ l.bathroom if l.bathroom is not none else '-' }}
+                </div>
+              </div>
+
+              <div class="muted mt-2">
+                ห้อง: {{ l.room_type or '-' }}
+                {% if l.size_sqm is not none %} • {{ l.size_sqm }} ตร.ม.{% endif %}
+              </div>
+
+              <div class="d-grid mt-3">
+                <a class="btn btn-outline-dark btn-round" href="{{ url_for('listing_detail', listing_id=l.listing_id) }}">
+                  ดูรายละเอียด
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty">ยังไม่มีประกาศที่บันทึกไว้</div>
+  {% endif %}
+</div>
+
+<!-- ================================================== -->
+<!-- Vendor JS -->
+<!-- ================================================== -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- ================================================== -->
+<!-- Page Scripts -->
+<!-- ================================================== -->
+<script>
+  // ==================================================
+  // Constants
+  // ==================================================
+  const KEY_RECENT = "recent_views";
+  const FALLBACK_IMG = "{{ fallback }}";
+
+  // ==================================================
+  // Helpers
+  // ==================================================
+  function fmtMoney(n){
+    const x = Number(n || 0);
+    return x.toLocaleString("th-TH");
+  }
+
+  function escapeHtml(s){
+    return String(s ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function getWishlistIds(){
+    return new Set(
+      Array.from(document.querySelectorAll(".rm-btn"))
+        .map(btn => Number(btn.getAttribute("data-listing-id")))
+        .filter(Boolean)
+    );
+  }
+
+  // ==================================================
+  // Recent Views
+  // ==================================================
+  function recentCardHTML(x){
+    const img = (x.card_image && String(x.card_image).trim()) ? x.card_image : FALLBACK_IMG;
+    const url = (x.detail_url && String(x.detail_url).trim()) ? x.detail_url : (`/listing/${x.listing_id}`);
+
+    const type = String(x.listing_type || "").toLowerCase();
+    const pill = (type === "sale")
+      ? `<span class="badge text-bg-success badge-pill">ขาย</span>`
+      : `<span class="badge text-bg-primary badge-pill">เช่า</span>`;
+
+    const rentUnit = (type === "rent") ? `<span class="rc-muted">/เดือน</span>` : "";
+    const owner = x.owner_name ? escapeHtml(x.owner_name) : "-";
+    const room = x.room_type ? escapeHtml(x.room_type) : "-";
+    const size = (x.size_sqm !== undefined && x.size_sqm !== null && String(x.size_sqm).trim() !== "")
+      ? `${escapeHtml(x.size_sqm)} ตร.ม.`
+      : "";
+
+    return `
+      <a class="recent-card" href="${escapeHtml(url)}">
+        <img class="rc-cover" src="${escapeHtml(img)}"
+             onerror="this.onerror=null;this.src='${escapeHtml(FALLBACK_IMG)}';" alt="cover">
+
+        <div class="p-3">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div class="rc-title text-truncate" style="max-width:190px;">${escapeHtml(x.project_name || "")}</div>
+            ${pill}
+          </div>
+
+          <div class="rc-muted mt-1"><i class="bi bi-geo-alt"></i> ${escapeHtml(x.district || "-")}</div>
+          <div class="rc-muted mt-1"><i class="bi bi-person"></i> ผู้ลงประกาศ: ${owner}</div>
+
+          <div class="d-flex justify-content-between align-items-center mt-2">
+            <div class="rc-price">฿ ${fmtMoney(x.price)} ${rentUnit}</div>
+            <div class="rc-muted">🛏️ ${escapeHtml(x.bedrooms || "-")} • 🛁 ${escapeHtml(x.bathroom || "-")}</div>
+          </div>
+
+          <div class="rc-muted mt-2">
+            ห้อง: ${room}${size ? ` • ${size}` : ""}
+          </div>
+
+          <div class="d-grid mt-3">
+            <span class="btn btn-outline-dark btn-round">ดูรายละเอียด</span>
+          </div>
+        </div>
+      </a>
+    `;
+  }
+
+  function loadRecentViews(){
+    const recentRow = document.getElementById("recentRow");
+    const recentEmpty = document.getElementById("recentEmpty");
+    if(!recentRow) return;
+
+    recentRow.innerHTML = "";
+
+    let arr = [];
+    try {
+      arr = JSON.parse(localStorage.getItem(KEY_RECENT) || "[]");
+    } catch(e) {
+      arr = [];
+    }
+
+    const wlIds = getWishlistIds();
+    arr = arr.filter(x => !wlIds.has(Number(x.listing_id)));
+
+    if(!arr.length){
+      recentEmpty?.classList.remove("d-none");
+      return;
+    }
+
+    recentEmpty?.classList.add("d-none");
+    arr.forEach(x => recentRow.insertAdjacentHTML("beforeend", recentCardHTML(x)));
+  }
+
+  function bindClearRecent(){
+    document.getElementById("clearRecentBtn")?.addEventListener("click", () => {
+      localStorage.removeItem(KEY_RECENT);
+      loadRecentViews();
+    });
+  }
+
+  // ==================================================
+  // Wishlist Actions
+  // ==================================================
+  function bindWishlistRemoveButtons(){
+    document.querySelectorAll(".rm-btn").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const listingId = btn.getAttribute("data-listing-id");
+        if(!listingId) return;
+
+        btn.disabled = true;
+
+        try {
+          const res = await fetch("/api/wishlist/remove", {
+            method: "POST",
+            headers: {"Content-Type":"application/json"},
+            body: JSON.stringify({ listing_id: Number(listingId) })
+          });
+
+          const data = await res.json();
+          if(!res.ok) throw new Error(data?.error || "error");
+
+          const card = document.getElementById("card_" + listingId);
+          if(card) card.remove();
+
+          const grid = document.getElementById("wlGrid");
+          if(grid && grid.children.length === 0) location.reload();
+
+          loadRecentViews();
+        } catch (e) {
+          console.error(e);
+          alert("ลบไม่สำเร็จ");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  // ==================================================
+  // Init
+  // ==================================================
+  function init(){
+    bindWishlistRemoveButtons();
+    bindClearRecent();
+    loadRecentViews();
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+</script>
+
+</body>
+</html>

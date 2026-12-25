@@ -1,0 +1,1231 @@
+<!-- Template: recommend.html | reordered for readability (no behavior changes) -->
+<!-- templates/recommend.html -->
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recommend</title>
+
+  <!-- ================================================== -->
+  <!-- Vendor CSS -->
+  <!-- ================================================== -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+
+  <!-- ================================================== -->
+  <!-- Page Styles -->
+  <!-- ================================================== -->
+  <style>
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: #f6f7fb;
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 18px auto 80px;
+      padding: 0 12px;
+    }
+
+    /* =========================
+       NAVBAR
+    ========================= */
+    .navbar {
+      background: #fff;
+      box-shadow: 0 2px 4px rgba(0,0,0,.08);
+    }
+
+    .navbar .nav-link {
+      color: #333;
+      font-weight: 500;
+      text-align: center;
+      line-height: 1.1;
+      padding: 8px 12px;
+      border-radius: 12px;
+      transition: background .15s ease, transform .15s ease;
+    }
+
+    .navbar .nav-link:hover { background: #f6f7fb; }
+    .navbar .nav-link.active {
+      color: #111;
+      font-weight: 700;
+      background: #f3f4f6;
+    }
+
+    /* =========================
+       FILTER / HEADER AREA
+    ========================= */
+    .filterbar {
+      background: #fff;
+      border: 1px solid rgba(0,0,0,.06);
+      border-radius: 16px;
+      box-shadow: 0 10px 22px rgba(0,0,0,.06);
+      padding: 14px;
+    }
+
+    .section-title {
+      margin-top: 18px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 24px;
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: #6c757d;
+      font-size: 13.5px;
+      margin-top: 4px;
+    }
+
+    .section-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .location-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      color: #6b7280;
+      font-size: .95rem;
+      margin: 8px 0 0;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #f2f4ff;
+      border: 1px solid rgba(13,110,253,.18);
+      color: #1f3b86;
+      font-size: .85rem;
+      margin-right: 6px;
+      margin-top: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-soft {
+      height: 44px;
+      border-radius: 12px;
+      border: 0;
+      font-weight: 600;
+      padding: 0 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: none;
+      text-decoration: none;
+    }
+
+    .btn-soft-clear {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-soft-clear:hover {
+      background: #dfe3ea;
+      color: #111827;
+    }
+
+    .btn-maplike {
+      height: 44px;
+      width: 100%;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      color: #111827;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background .12s ease, border-color .12s ease, transform .12s ease;
+      box-shadow: none;
+      text-decoration: none;
+    }
+
+    .btn-maplike:hover {
+      background: #fafbfc;
+      border-color: #d1d5db;
+      transform: translateY(-1px);
+      box-shadow: none;
+    }
+
+    .btn-maplike i {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    /* =========================
+       TAB AREA
+    ========================= */
+    .recommend-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 12px 0 20px;
+      flex-wrap: wrap;
+    }
+
+    .recommend-tabs .nav-link {
+      border: 1px solid #dbe2ea;
+      color: #374151;
+      border-radius: 999px;
+      background: #fff;
+      padding: 8px 16px;
+      font-weight: 600;
+    }
+
+    .recommend-tabs .nav-link.active {
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+    }
+
+    .section-block { display: none; }
+    .section-block.active { display: block; }
+
+    /* =========================
+       CARD / RESULT AREA
+    ========================= */
+    .cardx {
+      border: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 10px 22px rgba(0,0,0,.06);
+      transition: transform .15s ease, box-shadow .15s ease;
+      height: 100%;
+      position: relative;
+    }
+
+    .cardx:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px rgba(0,0,0,.10);
+    }
+
+    .cover {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      display: block;
+      background: #eee;
+    }
+
+    .title {
+      font-weight: 650;
+      color: #111827;
+      line-height: 1.25;
+      font-size: 1.02rem;
+    }
+
+    .muted {
+      color: #6c757d;
+      font-size: .92rem;
+    }
+
+    .badge-pill {
+      border-radius: 999px;
+      font-weight: 600;
+      padding: 6px 10px;
+    }
+
+    .btn-round { border-radius: 14px; }
+
+    .lc-price {
+      font-weight: 800;
+      font-size: 1.2rem;
+      color: #111827;
+      line-height: 1.1;
+    }
+
+    .lc-icons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #6b7280;
+      font-size: .95rem;
+      white-space: nowrap;
+    }
+
+    .wish-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,0,0,.08);
+      background: rgba(255,255,255,.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 5;
+      transition: transform .12s ease, background .12s ease;
+    }
+
+    .wish-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.98);
+    }
+
+    .wish-btn i {
+      font-size: 18px;
+      color: #9ca3af;
+    }
+
+    .wish-btn.saved i { color: #e11d48; }
+    .wish-btn:disabled { opacity: .65; cursor: not-allowed; }
+
+    /* =========================
+       SKELETON
+    ========================= */
+    .skel {
+      background: linear-gradient(90deg, #eef1f6 25%, #f7f8fb 37%, #eef1f6 63%);
+      background-size: 400% 100%;
+      animation: skel 1.2s ease-in-out infinite;
+      border-radius: 10px;
+    }
+
+    @keyframes skel {
+      0% { background-position: 100% 0; }
+      100% { background-position: 0 0; }
+    }
+
+    .skel-img { height: 190px; border-radius: 0; }
+    .skel-line { height: 12px; }
+    .skel-line.sm { height: 10px; }
+    .skel-w-70 { width: 70%; }
+    .skel-w-50 { width: 50%; }
+    .skel-w-35 { width: 35%; }
+
+    /* =========================
+       MODAL / MAP
+    ========================= */
+    .modal-content { border-radius: 16px; }
+
+    #pickLocationMap {
+      width: 100%;
+      height: 420px;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #eef2f7;
+    }
+
+    .leaflet-control-geocoder {
+      border: 0 !important;
+      box-shadow: 0 8px 18px rgba(0,0,0,.10) !important;
+      border-radius: 12px !important;
+      overflow: hidden;
+    }
+
+    .leaflet-control-geocoder-form input {
+      font-family: 'Prompt', sans-serif !important;
+      height: 42px !important;
+      padding: 0 12px !important;
+      border: 0 !important;
+      outline: 0 !important;
+      min-width: 240px;
+    }
+
+    .leaflet-control-geocoder-icon { margin-top: 8px; }
+
+    /* =========================
+       TOASTS
+    ========================= */
+    .toast-wrap {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 1080;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (max-width: 575.98px) {
+      .location-info { gap: 6px; }
+      .leaflet-control-geocoder-form input { min-width: 180px; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ================================================== -->
+  <!-- Flash Toasts (server-side flash) -->
+  <!-- ================================================== -->
+  <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 2000;">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="toast flash-toast align-items-center text-bg-{{ 'success' if category=='success' else ('danger' if category=='danger' else 'secondary') }} border-0 shadow-sm mb-2"
+               role="alert"
+               aria-live="assertive"
+               aria-atomic="true"
+               data-bs-delay="2200">
+            <div class="d-flex">
+              <div class="toast-body fw-semibold">{{ message }}</div>
+              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- ================================================== -->
+  <!-- Modals -->
+  <!-- ================================================== -->
+  <div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="border-radius:18px; overflow:hidden;">
+        <div class="modal-header" style="border-bottom:1px solid #e5e7eb;">
+          <h5 class="modal-title" id="logoutModalLabel" style="font-weight:600;">ยืนยันการออกจากระบบ</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" style="color:#374151;">ต้องการออกจากระบบใช่ไหม?</div>
+        <div class="modal-footer" style="border-top:1px solid #e5e7eb;">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius:14px;">ยกเลิก</button>
+          <a href="{{ url_for('logout') }}" class="btn btn-success" style="border:none; border-radius:14px; background:#118C4F;">
+            ออกจากระบบ
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="pickLocationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content" style="border-radius:18px; overflow:hidden;">
+        <div class="modal-header" style="border-bottom:1px solid #e5e7eb;">
+          <div>
+            <h5 class="modal-title" style="font-weight:700;">เลือกพิกัดที่สนใจ</h5>
+            <div class="text-muted small">ค้นหาสถานที่หรือคลิกบนแผนที่เพื่อใช้ตำแหน่งนี้สำหรับแนะนำ</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <div id="pickLocationMap"></div>
+          <div class="mt-3 small text-muted">พิกัดที่เลือก: <span id="pickedLatLng">ยังไม่ได้เลือก</span></div>
+        </div>
+
+        <div class="modal-footer" style="border-top:1px solid #e5e7eb;">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius:14px;">ปิด</button>
+          <button type="button"
+                  id="btnUsePickedLocation"
+                  class="btn btn-success"
+                  style="border:none; border-radius:14px; background:#118C4F;"
+                  data-bs-dismiss="modal">
+            ใช้พิกัดนี้
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- Navbar -->
+  <!-- ================================================== -->
+  <nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container d-flex justify-content-between align-items-center">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('home') }}">
+        <img src="{{ url_for('static', filename='image/Logo.png') }}" alt="Logo" style="height:60px;">
+        <span class="fs-4 ms-2"></span>
+      </a>
+
+      <ul class="navbar-nav d-flex flex-row gap-4">
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'home' %}active{% endif %}" href="{{ url_for('home') }}">🏠<br>หน้าเเรก</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-center {% if request.endpoint == 'listings_page' or request.path.startswith('/listings') or request.path.startswith('/listing') %}active{% endif %}"
+             href="{{ url_for('listings_page') }}">📣<br>ประกาศ</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint in ['recommend_page','recommend'] or request.path.startswith('/recommend') %}active{% endif %}"
+             href="{{ url_for('recommend_page') }}">✨<br>Recommend</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'wishlist_page' or request.path.startswith('/wishlist') %}active{% endif %}"
+             href="{{ url_for('wishlist_page') }}">💖<br>Wishlist</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link text-center {% if request.endpoint == 'my_listings' or request.path.startswith('/my/listings') %}active{% endif %}"
+             href="{{ url_for('my_listings') }}">📂<br>รายการของฉัน</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.path.startswith('/profile') or request.endpoint == 'profile' %}active{% endif %}"
+             href="{{ url_for('profile') }}">👤<br>โปรไฟล์</a>
+        </li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-3">
+        <span class="fw-semibold">{{ session.get('user_name','') }}</span>
+        <a href="#" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#logoutModal">
+          ออกจากระบบ
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================================================== -->
+  <!-- Page Content -->
+  <!-- ================================================== -->
+  <div class="wrap">
+    <!-- =========================
+         Page Header
+    ========================= -->
+    <div class="mb-3">
+      <h2 class="section-title">แนะนำสำหรับคุณ</h2>
+      <div class="section-subtitle">ดูโครงการและประกาศที่เหมาะกับคุณ</div>
+    </div>
+
+    <!-- =========================
+         Filter / Location Controls
+    ========================= -->
+    <div class="filterbar mb-3">
+      <form id="filterForm" class="row g-2 align-items-center" onsubmit="return false;">
+        <input type="hidden" id="selectedLat">
+        <input type="hidden" id="selectedLng">
+
+        <div class="col-12 col-md-6 d-grid">
+          <button type="button" class="btn-maplike" data-bs-toggle="modal" data-bs-target="#pickLocationModal">
+            <i class="bi bi-geo-alt"></i>
+            <span>เลือกพิกัดที่สนใจ</span>
+          </button>
+        </div>
+
+        <div class="col-12 col-md-6 d-grid">
+          <button type="button" id="btnRefreshAll" class="btn-soft btn-soft-clear w-100">
+            พิกัดจากโปรไฟล์
+          </button>
+        </div>
+
+        <div class="col-12">
+          <div id="activeChips"></div>
+        </div>
+      </form>
+    </div>
+
+    <div class="location-info">
+      <span><i class="bi bi-crosshair2"></i> พิกัดที่ใช้แนะนำ:</span>
+      <strong id="locationInfoText">พิกัดจากโปรไฟล์</strong>
+    </div>
+
+    <!-- =========================
+         Tabs
+    ========================= -->
+    <ul id="recommendTabs" class="nav recommend-tabs">
+      <li class="nav-item">
+        <button class="nav-link active" type="button" data-tab="all">ทั้งหมด</button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" type="button" data-tab="projects">แนะนำโครงการ</button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" type="button" data-tab="listings">แนะนำประกาศ</button>
+      </li>
+    </ul>
+
+    <!-- =========================
+         Section: All
+    ========================= -->
+    <div id="section-all" class="section-block active">
+      <div class="mb-3">
+        <h2 class="section-title">โครงการแนะนำสำหรับคุณ</h2>
+        <div class="section-subtitle">แสดงผลลัพธ์จากระบบแนะนำโครงการ</div>
+        <div class="section-actions">
+          <button id="btnRefreshProjects" class="btn btn-outline-primary btn-sm d-none">แนะนำใหม่</button>
+        </div>
+      </div>
+      <div id="recGrid" class="row g-3"></div>
+
+      <div class="mt-4 mb-3">
+        <h2 class="section-title">แนะนำประกาศสำหรับคุณ</h2>
+        <div class="section-subtitle">แสดงผลลัพธ์จากระบบแนะนำประกาศ</div>
+        <div class="section-actions">
+          <button id="btnRefreshCollab" class="btn btn-outline-dark btn-sm d-none">โหลดประกาศใหม่</button>
+        </div>
+      </div>
+      <div id="collabGrid" class="row g-3"></div>
+    </div>
+
+    <!-- =========================
+         Section: Projects Only
+    ========================= -->
+    <div id="section-projects" class="section-block">
+      <div class="mb-3">
+        <h2 class="section-title">โครงการแนะนำสำหรับคุณ</h2>
+        <div class="section-subtitle">แสดงเฉพาะโครงการที่เหมาะกับคุณ</div>
+      </div>
+      <div id="projectOnlyGrid" class="row g-3"></div>
+    </div>
+
+    <!-- =========================
+         Section: Listings Only
+    ========================= -->
+    <div id="section-listings" class="section-block">
+      <div class="mb-3">
+        <h2 class="section-title">แนะนำประกาศจากผู้ใช้อื่นที่คล้ายคุณ</h2>
+        <div class="section-subtitle">แสดงเฉพาะประกาศที่เหมาะกับคุณ</div>
+      </div>
+      <div id="listingOnlyGrid" class="row g-3"></div>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- Page Toasts -->
+  <!-- ================================================== -->
+
+   <!-- wlToast ใช้แจ้งผลเกี่ยวกับ wishlist เช่น บันทึกสำเร็จ -->
+  <div class="toast-wrap">
+    <div id="wlToast" class="toast align-items-center text-bg-dark border-0 shadow-sm" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div id="wlToastMsg" class="toast-body fw-semibold">สำเร็จ</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+
+    <!-- warnToast ใช้แจ้งคำเตือน -->
+    <div id="warnToast" class="toast align-items-center text-bg-warning border-0 shadow-sm" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div id="warnToastMsg" class="toast-body fw-semibold text-dark">คำเตือน</div>
+        <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+
+    <!-- errToast ใช้แจ้งข้อผิดพลาด -->
+    <div id="errToast" class="toast align-items-center text-bg-danger border-0 shadow-sm" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div id="errToastMsg" class="toast-body fw-semibold">เกิดข้อผิดพลาด</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================== -->
+  <!-- Vendor JS -->
+  <!-- ================================================== -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+  <!-- ================================================== -->
+  <!-- Page Script -->
+  <!-- ================================================== -->
+  <script>
+    // =============================
+    // FLASH TOASTS
+    // =============================
+    document.addEventListener("DOMContentLoaded", () => {
+
+  // หา toast ทุกตัวที่มี class เป็นทั้ง toast และ flash-toast
+  // ส่วนมากคือข้อความที่ backend ส่งมาผ่าน flash()
+      document.querySelectorAll(".toast.flash-toast")
+        .forEach(t => new bootstrap.Toast(t).show());
+    });
+
+    // =============================
+    // HELPERS
+    // =============================
+
+    // เอาไว้แปลงข้อความให้ปลอดภัยก่อนเอาไปใส่ใน HTML
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]
+      ));
+    }
+
+    // showToast() = ฟังก์ชันกลางสำหรับแสดง toast ทุกประเภท
+    function showToast(id, msg, delay = 2200) {
+      const el = document.getElementById(id);
+      const body = document.getElementById(id + "Msg");
+      if (body) body.textContent = msg || "";
+      const t = bootstrap.Toast.getOrCreateInstance(el, { delay });
+      t.show();
+    }
+    function showErrorToast(msg) {
+      showToast("errToast", msg || "เกิดข้อผิดพลาด", 3500);
+    }
+
+    function showWlToast(msg) {
+      showToast("wlToast", msg || "สำเร็จ", 1800);
+    }
+
+    function showWarnToast(msg) {
+      showToast("warnToast", msg || "ไม่พบผลลัพธ์ในพิกัดที่เลือก", 4500);
+    }
+
+    function wishIconClass(saved) {
+      return saved ? "bi bi-heart-fill" : "bi bi-heart";
+    }
+
+
+    // =============================
+    // FILTER / LOCATION STATE
+    // =============================
+
+    // ใช้สร้างป้ายเล็ก ๆ แล้วเอาไปแสดงใน activeChips
+    function addChip(text) {
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chip.innerHTML = `<span>${esc(text)}</span>`;
+      document.getElementById("activeChips").appendChild(chip);
+    }
+
+    // ใช้เช็กว่า ตอนนี้หน้า recommend กำลังใช้พิกัดแบบไหน
+    function renderActiveChips() {
+      const box = document.getElementById("activeChips");
+      box.innerHTML = "";
+
+      const lat = document.getElementById("selectedLat").value;
+      const lng = document.getElementById("selectedLng").value;
+
+      if (lat && lng) addChip("พิกัดที่เลือก");
+      else addChip("พิกัดจากโปรไฟล์");
+    }
+
+    // ใช้เปลี่ยนข้อความใน locationInfoText
+    function updateLocationInfo() {
+      const lat = document.getElementById("selectedLat").value;
+      const lng = document.getElementById("selectedLng").value;
+      const el = document.getElementById("locationInfoText");
+
+      if (lat && lng) {
+        el.textContent = `จุดที่เลือก (${Number(lat).toFixed(6)}, ${Number(lng).toFixed(6)})`;
+      } else {
+        el.textContent = "พิกัดจากโปรไฟล์";
+      }
+    }
+
+    // ใช้รวบรวมค่าที่จะส่งไปให้ระบบแนะนำโครงการ
+    function getProjectFilters() {
+      return {
+        selected_lat: document.getElementById("selectedLat").value,
+        selected_lng: document.getElementById("selectedLng").value
+      };
+    }
+
+    // ใช้รวบรวมค่าที่จะส่งไปให้ระบบแนะนำประกาศ
+    function getListingFilters() {
+      return {
+        selected_lat: document.getElementById("selectedLat").value,
+        selected_lng: document.getElementById("selectedLng").value
+      };
+    }
+
+    // =============================
+    // MAP PICKER
+    // =============================
+
+    let pickMap = null; //เก็บตัวแผนที่ Leaflet
+    let pickMarker = null; //เก็บ marker ที่ผู้ใช้เลือก
+
+    // เก็บค่าพิกัดล่าสุดที่ผู้ใช้เลือก
+    let pickedLat = null;
+    let pickedLng = null;
+
+    // อัปเดตตำแหน่ง marker และค่าพิกัดที่เลือก
+    function updatePickedMarker(lat, lng, zoom = 16) {
+      pickedLat = lat;
+      pickedLng = lng;
+
+        // ถ้ายังไม่มี marker บนแผนที่
+        // ให้สร้าง marker ใหม่ขึ้นมา
+      if (!pickMarker) {
+        pickMarker = L.marker([lat, lng], { draggable: true }).addTo(pickMap);
+        pickMarker.on("dragend", function (ev) {
+          const pos = ev.target.getLatLng();
+          pickedLat = pos.lat;
+          pickedLng = pos.lng;
+          document.getElementById("pickedLatLng").textContent = `${pickedLat.toFixed(6)}, ${pickedLng.toFixed(6)}`;
+        });
+      } else {
+    // ถ้ามี marker อยู่แล้ว
+    // ไม่ต้องสร้างใหม่ แค่ย้าย marker ไปตำแหน่งใหม่
+        pickMarker.setLatLng([lat, lng]);
+      }
+
+      pickMap.setView([lat, lng], zoom);
+      document.getElementById("pickedLatLng").textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+    }
+
+    // สร้างแผนที่เลือกพิกัดครั้งแรก
+    function initPickMap() {
+      if (pickMap) return;
+
+      pickMap = L.map("pickLocationMap").setView([13.7563, 100.5018], 12);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap"
+      }).addTo(pickMap);
+
+      // เพิ่มช่องค้นหาสถานที่บนแผนที่
+      L.Control.geocoder({
+        defaultMarkGeocode: false,
+        placeholder: "ค้นหาสถานที่ / ที่อยู่",
+        errorMessage: "ไม่พบตำแหน่งที่ค้นหา",
+        geocoder: L.Control.Geocoder.nominatim({
+          geocodingQueryParams: {
+            countrycodes: "th",
+            "accept-language": "th",
+            viewbox: "100.3,14.2,100.9,13.4",
+            bounded: 1
+          }
+        })
+      })
+      .on("markgeocode", function (e) {
+        const center = e.geocode.center;
+        updatePickedMarker(center.lat, center.lng, 16);
+      })
+      .addTo(pickMap);
+
+      pickMap.on("click", function (e) {
+        updatePickedMarker(e.latlng.lat, e.latlng.lng, pickMap.getZoom());
+      });
+    }
+
+    // =============================
+    // SKELETON
+    // =============================
+
+    // มีไว้สำหรับ “วาดการ์ดหลอกตอนกำลังโหลด”
+    function renderSkeleton(gridId, count = 9) {
+      const grid = document.getElementById(gridId);
+      if (!grid) return;
+
+      grid.innerHTML = Array.from({ length: count }).map(() => `
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="cardx">
+            <div class="skel skel-img"></div>
+            <div class="p-3">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div class="skel skel-line skel-w-70 mb-2"></div>
+                <div class="skel" style="height:24px;width:64px;border-radius:999px;"></div>
+              </div>
+              <div class="skel skel-line sm skel-w-50 mb-2"></div>
+              <div class="skel skel-line sm skel-w-35 mb-3"></div>
+              <div class="skel" style="height:40px;width:100%;border-radius:14px;"></div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // =============================
+    // API LOADERS
+    // =============================
+
+    // โหลด "โครงการแนะนำ"
+    async function loadRecommendProjectsData() {
+      const filters = getProjectFilters();
+
+      const res = await fetch("/api/recommend/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(filters)
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || "เรียก API ไม่สำเร็จ");
+
+      if (Array.isArray(data)) return { items: data, meta: {} };
+      if (data && Array.isArray(data.items)) return { items: data.items, meta: data.meta || {} };
+      return { items: [], meta: {} };
+    }
+
+    // โหลด "ประกาศแนะนำ"
+    async function loadRecommendListingsData() {
+      const filters = getListingFilters();
+
+      const res = await fetch("/api/recommend/collab_listings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(filters)
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || "เรียก API recommend listings ไม่สำเร็จ");
+
+      if (Array.isArray(data)) return { items: data, meta: {} };
+      if (data && Array.isArray(data.items)) return { items: data.items, meta: data.meta || {} };
+      return { items: [], meta: {} };
+    }
+
+    // =============================
+    // RENDER: PROJECTS
+    // =============================
+
+    // ฟังก์ชันนี้เอาไว้ "สร้างการ์ดโครงการ" แล้วเอาไปใส่ใน grid
+    function renderProjectCards(gridId, data) {
+      const grid = document.getElementById(gridId);
+      if (!grid) return;
+
+      if (!Array.isArray(data) || data.length === 0) {
+        grid.innerHTML = `
+          <div class="col-12">
+            <div class="cardx">
+              <div class="p-4 text-center text-muted">
+                ยังไม่มีผลลัพธ์แนะนำโครงการ
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // ถ้ามีข้อมูล ก็วนสร้างการ์ดทีละตัว
+      grid.innerHTML = data.map(x => {
+        const pid = x.project_id;
+        const name = esc(x.project_name || x.name || "");
+        const district = esc(x.district || "");
+        const img = esc(x.card_image || x.cover_image_path || "/static/image/no-image.jpg");
+        const final = (x.final_score !== undefined && x.final_score !== null)
+          ? Number(x.final_score).toFixed(3) // แล้วจัดให้อยู่ในรูปทศนิยม 3 ตำแหน่ง
+          : null;
+
+        return `
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="cardx">
+              <img class="cover"
+                   src="${img}"
+                   alt="${name}"
+                   onerror="this.onerror=null;this.src='/static/image/no-image.jpg';">
+
+              <div class="p-3">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <div class="title">${name}</div>
+                  ${final !== null
+                    ? `<span class="badge text-bg-dark badge-pill">★ ${final}</span>`
+                    : `<span class="badge text-bg-secondary badge-pill">Recommend</span>`}
+                </div>
+
+                <div class="muted mt-1">
+                  <i class="bi bi-geo-alt"></i> ${district || "-"}
+                </div>
+
+                <div class="d-grid mt-3">
+                  <a class="btn btn-outline-dark btn-round" href="/project/${pid}">ดูรายละเอียด</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =============================
+    // RENDER: LISTINGS / WISHLIST
+    // =============================
+
+    // ฟังก์ชันนี้ใช้ตอน "กดปุ่มหัวใจ wishlist"
+    async function toggleWishlist(btn) {
+      const listingId = btn.getAttribute("data-listing-id");
+      if (!listingId) return;
+
+      btn.disabled = true;
+      try {
+        const res = await fetch("/api/wishlist/toggle", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ listing_id: Number(listingId) })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error || "บันทึก Wishlist ไม่สำเร็จ");
+
+        const saved = !!data.saved;
+        btn.classList.toggle("saved", saved);
+        btn.setAttribute("data-saved", saved ? "1" : "0");
+
+        const icon = btn.querySelector("i");
+        if (icon) icon.className = wishIconClass(saved);
+
+        showWlToast(saved ? "บันทึกประกาศเเล้ว" : "ยกเลิกบันทึกแล้ว");
+      } catch (e) {
+        showErrorToast(e.message || String(e));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+
+    function renderListingCards(gridId, data) {
+      const grid = document.getElementById(gridId);
+      if (!grid) return;
+
+      if (!Array.isArray(data) || data.length === 0) {
+        grid.innerHTML = `
+          <div class="col-12">
+            <div class="cardx">
+              <div class="p-4 text-center text-muted">
+                ยังไม่มีประกาศแนะนำในตอนนี้
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = data.map(x => {
+        const lid = x.listing_id;
+        const img = esc(x.card_image || "/static/image/no-image.jpg");
+        const projectName = esc(x.project_name || "ประกาศ");
+        const district = esc(x.district || "-");
+        const ownerName = esc(x.owner_name || "-");
+        const roomType = esc(x.room_type || "-");
+        const size = (x.size_sqm !== undefined && x.size_sqm !== null) ? `${x.size_sqm}` : null; // เช็กว่ามีขนาดห้องไหม
+
+        // อ่านประเภทประกาศ แล้วแปลงเป็นตัวเล็ก
+        const t = String(x.listing_type || "").toLowerCase();
+        const isSale = (t === "sale");
+        const isRent = (t === "rent");
+
+        const priceNum = Number(x.price);
+        const priceText = Number.isNaN(priceNum) ? "-" : priceNum.toLocaleString("th-TH");
+ 
+        // ดึงจำนวนห้องนอน / ห้องน้ำ
+        const bed = (x.bedrooms !== undefined && x.bedrooms !== null) ? `${x.bedrooms}` : "-";
+        const bath = (x.bathroom !== undefined && x.bathroom !== null)
+          ? `${x.bathroom}`
+          : (x.bathrooms !== undefined && x.bathrooms !== null ? `${x.bathrooms}` : "-");
+
+          // เช็กว่าสถานะ wishlist ถูกบันทึกไว้แล้วหรือยัง
+        const saved = (Number(x.is_saved || 0) === 1);
+
+        return `
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="cardx">
+              <button type="button"
+                      class="wish-btn ${saved ? "saved" : ""} js-wishbtn"
+                      data-listing-id="${lid}"
+                      data-saved="${saved ? "1" : "0"}"
+                      aria-label="บันทึกประกาศ">
+                <i class="${wishIconClass(saved)}"></i>
+              </button>
+
+              <img class="cover"
+                   src="${img}"
+                   alt="${projectName}"
+                   onerror="this.onerror=null;this.src='/static/image/no-image.jpg';">
+
+              <div class="p-3">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <div class="title">${projectName}</div>
+                  ${isSale
+                    ? `<span class="badge text-bg-success badge-pill">ขาย</span>`
+                    : (isRent
+                        ? `<span class="badge text-bg-primary badge-pill">เช่า</span>`
+                        : `<span class="badge text-bg-secondary badge-pill">ประกาศ</span>`)}
+                </div>
+
+                <div class="muted mt-1">
+                  <i class="bi bi-geo-alt"></i> ${district}
+                </div>
+
+                <div class="muted mt-1">
+                  <i class="bi bi-person"></i> ผู้ลงประกาศ: ${ownerName}
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                  <div class="lc-price">
+                    ฿ ${priceText}
+                    ${isRent ? `<span class="text-muted fw-normal" style="font-size:.9rem;">/เดือน</span>` : ``}
+                  </div>
+
+                  <div class="lc-icons">
+                    <span title="ห้องนอน">🛏️ ${bed}</span>
+                    <span>•</span>
+                    <span title="ห้องน้ำ">🛁 ${bath}</span>
+                  </div>
+                </div>
+
+                <div class="muted mt-2">
+                  ห้อง: ${roomType}
+                  ${size ? ` • ${size} ตร.ม.` : ``}
+                </div>
+
+                <div class="d-grid mt-3">
+                  <a class="btn btn-outline-dark btn-round" href="/listing/${lid}">ดูรายละเอียด</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".js-wishbtn").forEach(btn => {
+        btn.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          toggleWishlist(btn);
+        });
+      });
+    }
+
+    // =============================
+    // TAB CONTROL
+    // =============================
+
+    function bindTabs() {
+      // หา “ปุ่มแท็บ” ทุกอันในกลุ่มแท็บ
+      document.querySelectorAll("#recommendTabs .nav-link").forEach(btn => {
+        btn.addEventListener("click", () => {                   
+          document.querySelectorAll("#recommendTabs .nav-link")
+            .forEach(x => x.classList.remove("active"));
+          btn.classList.add("active");
+
+          const tab = btn.dataset.tab;
+          document.querySelectorAll(".section-block")
+            .forEach(x => x.classList.remove("active"));
+          document.getElementById(`section-${tab}`).classList.add("active");
+          // กด - ปิด - เลือกอันที่กด - active - อ่านว่าปุ่มอะไร - ซ่อนทุกอัน - เเล้วเปืดอันที่เลือก
+        });
+      });
+    }
+
+    // =============================
+    // ACTIONS
+    // =============================
+    async function reloadAllRecommend() {
+
+      // อัปเดตชิปและข้อความพิกัดบนหน้า
+      renderActiveChips();
+      updateLocationInfo();
+
+      // แสดง skeleton ในทุก grid ระหว่างรอข้อมูลจริง
+      renderSkeleton("recGrid", 9);
+      renderSkeleton("projectOnlyGrid", 9);
+      renderSkeleton("collabGrid", 9);
+      renderSkeleton("listingOnlyGrid", 9);
+
+      const btnProj = document.getElementById("btnRefreshProjects");
+      const btnCollab = document.getElementById("btnRefreshCollab");
+
+      const oldProjHtml = btnProj ? btnProj.innerHTML : "";
+      const oldCollabHtml = btnCollab ? btnCollab.innerHTML : "";
+
+      if (btnProj) {
+        btnProj.disabled = true;
+        btnProj.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>กำลังโหลด`;
+      }
+      if (btnCollab) {
+        btnCollab.disabled = true;
+        btnCollab.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>กำลังโหลด`;
+      }
+
+      try {
+        const [projectPack, listingPack] = await Promise.all([
+          loadRecommendProjectsData(),
+          loadRecommendListingsData()
+        ]);
+
+        const pw = projectPack?.meta?.warning;
+        const lw = listingPack?.meta?.warning;
+
+        if (pw && lw) {
+          showWarnToast("ไม่พบโครงการหรือประกาศในพิกัดที่เลือก จึงแสดงที่ใกล้ที่สุด");
+        } else if (pw) {
+          showWarnToast(pw);
+        } else if (lw) {
+          showWarnToast(lw);
+        }
+
+        renderProjectCards("recGrid", projectPack.items);
+        renderProjectCards("projectOnlyGrid", projectPack.items);
+        renderListingCards("collabGrid", listingPack.items);
+        renderListingCards("listingOnlyGrid", listingPack.items);
+      } catch (e) {
+        showErrorToast(e.message || String(e));
+        renderProjectCards("recGrid", []);
+        renderProjectCards("projectOnlyGrid", []);
+        renderListingCards("collabGrid", []);
+        renderListingCards("listingOnlyGrid", []);
+      } finally {
+        if (btnProj) {
+          btnProj.disabled = false;
+          btnProj.innerHTML = oldProjHtml;
+        }
+        if (btnCollab) {
+          btnCollab.disabled = false;
+          btnCollab.innerHTML = oldCollabHtml;
+        }
+      }
+    }
+
+    function bindMapControls() {
+      document.getElementById("pickLocationModal").addEventListener("shown.bs.modal", () => {
+        initPickMap();
+
+        const lat = document.getElementById("selectedLat").value;
+        const lng = document.getElementById("selectedLng").value;
+
+        if (lat && lng) updatePickedMarker(Number(lat), Number(lng), 16);
+        setTimeout(() => pickMap.invalidateSize(), 200);
+      });
+
+      document.getElementById("btnUsePickedLocation").addEventListener("click", () => {
+        if (pickedLat == null || pickedLng == null) return;
+
+        document.getElementById("selectedLat").value = pickedLat;
+        document.getElementById("selectedLng").value = pickedLng;
+
+        renderActiveChips();
+        updateLocationInfo();
+        reloadAllRecommend();
+      });
+
+      document.getElementById("btnRefreshAll").addEventListener("click", () => {
+        document.getElementById("selectedLat").value = "";
+        document.getElementById("selectedLng").value = "";
+
+        pickedLat = null;
+        pickedLng = null;
+
+        if (pickMarker && pickMap) {
+          pickMap.removeLayer(pickMarker);
+          pickMarker = null;
+        }
+
+        document.getElementById("pickedLatLng").textContent = "ยังไม่ได้เลือก";
+        renderActiveChips();
+        updateLocationInfo();
+        reloadAllRecommend();
+      });
+    }
+
+    function bindRefreshButtons() {
+      const bp = document.getElementById("btnRefreshProjects");
+      const bc = document.getElementById("btnRefreshCollab");
+      if (bp) bp.addEventListener("click", reloadAllRecommend);
+      if (bc) bc.addEventListener("click", reloadAllRecommend);
+    }
+
+    // =============================
+    // INIT
+    // =============================
+    document.addEventListener("DOMContentLoaded", () => {
+      renderActiveChips();
+      updateLocationInfo();
+      bindTabs();
+      bindMapControls();
+      bindRefreshButtons();
+      reloadAllRecommend();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2142 @@
+<!-- Template: listings.html | formatted for readability (no behavior changes) -->
+<!-- templates/listings.html -->
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ประกาศขาย/เช่าทั้งหมด</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- ✅ Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+  <!-- ================================================== -->
+  <!-- Scripts -->
+  <!-- ================================================== -->
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+
+  <!-- ================================================== -->
+  <!-- Page Styles -->
+  <!-- ================================================== -->
+
+  <style>
+    body { font-family:'Prompt',sans-serif; background:#f6f7fb; }
+
+    .navbar { background:#fff; box-shadow:0 2px 4px rgba(0,0,0,.08); }
+    .navbar .nav-link{
+      color:#333; font-weight:500; text-align:center; line-height:1.1;
+      padding:8px 12px; border-radius:12px;
+      transition: background .15s ease, transform .15s ease;
+    }
+    .navbar .nav-link:hover{ background:#f6f7fb; }
+    .navbar .nav-link.active{ color:#111; font-weight:700; background:#f3f4f6; }
+
+    .wrap { max-width:1120px; margin:18px auto 80px; padding:0 12px; }
+
+    .filterbar{
+      background:#fff;
+      border:1px solid rgba(0,0,0,.06);
+      border-radius:16px;
+      box-shadow:0 10px 22px rgba(0,0,0,.06);
+      padding:14px;
+    }
+    .filterbar .form-control{ border-radius:12px; height:44px; }
+
+    /* ✅ ปุ่มแบบธีมหน้า home */
+    .btn-soft{
+      height:44px;
+      border-radius:12px;
+      border:0;
+      font-weight:600;
+      padding:0 16px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      box-shadow:none;
+      text-decoration:none;
+    }
+    .btn-soft-clear{ background:#e5e7eb; color:#111827; }
+    .btn-soft-clear:hover{ background:#dfe3ea; color:#111827; }
+    .btn-soft-search{ background:#118C4F; color:#fff; }
+    .btn-soft-search:hover{ background:#0f7e46; color:#fff; }
+
+    /* ✅ ปุ่ม "ตัวกรอง" */
+    .btn-maplike{
+      height:44px;
+      width:100%;
+      border-radius:14px;
+      background:#fff;
+      border:1px solid #e5e7eb;
+      color:#111827;
+      font-weight:600;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      transition: background .12s ease, border-color .12s ease, transform .12s ease;
+      box-shadow:none;
+      text-decoration:none;
+    }
+    .btn-maplike:hover{
+      background:#fafbfc;
+      border-color:#d1d5db;
+      transform: translateY(-1px);
+      box-shadow:none;
+    }
+    .btn-maplike i{ font-size:18px; line-height:1; }
+
+    .badge-dot{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:22px;
+      height:22px;
+      padding:0 6px;
+      border-radius:999px;
+      background:#dc2626;
+      color:#fff;
+      font-size:12px;
+      font-weight:800;
+      line-height:1;
+    }
+
+    .filter-like{
+      background:#fff;
+      border:1px solid #e5e7eb;
+      height:46px;
+      border-radius:12px;
+      padding:0 14px;
+      font-size: 1rem;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      width:100%;
+    }
+    .filter-like:hover{ border-color:#d1d5db; background:#fafbfc; }
+    .filter-hint{ color:#6c757d; font-size:.9rem; }
+
+    .seg{
+      display:flex;
+      gap:8px;
+      background:#f3f4f6;
+      border:1px solid #e5e7eb;
+      border-radius:14px;
+      padding:6px;
+    }
+    .seg button{
+      flex:1;
+      border:0;
+      border-radius:12px;
+      height:40px;
+      font-weight:700;
+      background:transparent;
+      color:#374151;
+      transition: background .12s ease;
+    }
+    .seg button:hover{ background:#e5e7eb; }
+    .seg button.active{ background:#111827; color:#fff; }
+
+    .chip{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      background:#f2f4ff;
+      border:1px solid rgba(13,110,253,.18);
+      color:#1f3b86;
+      font-size:.85rem;
+      margin-right:6px; margin-top:6px;
+      white-space:nowrap;
+    }
+    .chip .x{ cursor:pointer; font-weight:800; opacity:.7; }
+    .chip .x:hover{ opacity:1; }
+
+    .cardx{
+      border:0;
+      border-radius:18px;
+      overflow:hidden;
+      background:#ffffff;
+      box-shadow:0 10px 22px rgba(0,0,0,.06);
+      transition: transform .15s ease, box-shadow .15s ease;
+      height:100%;
+      position:relative;
+    }
+    .cardx:hover{ transform: translateY(-3px); box-shadow:0 14px 28px rgba(0,0,0,.10); }
+    .cover{ width:100%; height:190px; object-fit:cover; display:block; background:#eee; }
+
+    .title{ font-weight:650; color:#111827; line-height:1.25; font-size:1.02rem; }
+    .muted{ color:#6c757d; font-size:.92rem; }
+    .badge-pill{ border-radius:999px; font-weight:600; padding:6px 10px; }
+
+    .lc-price{ font-weight:800; font-size:1.2rem; color:#111827; line-height:1.1; }
+    .lc-icons{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:#6b7280;
+      font-size:.95rem;
+      white-space:nowrap;
+    }
+    .btn-round{ border-radius:14px; }
+
+    .empty{
+      background:#fff;
+      border:1px dashed rgba(0,0,0,.15);
+      border-radius:16px;
+      padding:18px;
+      color:#6c757d;
+      text-align:center;
+    }
+
+    /* dropdown */
+    .dd-wrap{ position:relative; }
+    .dd-input{
+      height:46px;
+      border-radius:14px;
+      border:1px solid #d1d5db;
+      background:#fff;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:0 12px;
+    }
+    .dd-input .cur{
+      width:38px; height:28px;
+      border-radius:10px;
+      background:#eef0f3;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:800;
+      color:#111827;
+      flex:0 0 auto;
+      font-size:12px;
+      padding:0 8px;
+      white-space:nowrap;
+    }
+    .dd-input input{
+      border:0;
+      outline:0;
+      width:100%;
+      font-weight:600;
+      background:transparent;
+    }
+    .dd-input button{
+      border:0;
+      background:transparent;
+      color:#111827;
+      font-size:18px;
+      padding:0 6px;
+      line-height:1;
+      flex:0 0 auto;
+    }
+    .dd-panel{
+      position:absolute;
+      left:0; right:0;
+      top:calc(100% + 8px);
+      background:#fff;
+      border:1px solid rgba(120, 230, 17, 0.12);
+      border-radius:16px;
+      box-shadow:0 18px 40px rgba(0,0,0,.14);
+      max-height:260px;
+      overflow:auto;
+      z-index:1060;
+      display:none;
+      padding:8px;
+    }
+    .dd-item{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 10px;
+      border-radius:12px;
+      cursor:pointer;
+    }
+    .dd-item:hover{ background:#f6f7fb; }
+    .dd-item input{ cursor:pointer; }
+    .dd-item .txt{ font-weight:600; }
+
+    .pick-row2{
+      height:52px;
+      border-radius:12px;
+      border:1px solid #e5e7eb;
+      background:#fff;
+      padding:0 14px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      cursor:pointer;
+      transition: background .12s ease, border-color .12s ease;
+    }
+    .pick-row2:hover{ background:#fafbfc; border-color:#d1d5db; }
+    .pick-row2.active{ background:#f3f4f6; border-color:#d1d5db; }
+    .pick-row2 input{ width:18px; height:18px; }
+
+    .modal-content{ border-radius:16px; }
+
+    /* ✅ wishlist */
+    .wish-btn{
+      position:absolute;
+      top:10px;
+      right:10px;
+      width:42px;
+      height:42px;
+      border-radius:999px;
+      border:1px solid rgba(0,0,0,.08);
+      background:rgba(255,255,255,.92);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
+      z-index:5;
+      transition: transform .12s ease, background .12s ease;
+    }
+    .wish-btn:hover{ transform: translateY(-1px); background:rgba(255,255,255,.98); }
+    .wish-btn i{ font-size:18px; color:#9ca3af; }
+    .wish-btn.saved i{ color:#e11d48; }
+    .wish-btn:disabled{ opacity:.65; cursor:not-allowed; }
+
+    .loadmore-btn{
+      border:1.5px solid #070405;
+      color:#222; background:#fff;
+      border-radius:999px;
+      padding:10px 18px;
+      font-weight:500;
+      box-shadow:0 10px 18px rgba(0,0,0,.10);
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:0px;
+    }
+    .loadmore-btn:hover{
+      transform:translateY(-2px);
+      box-shadow:0 14px 24px rgba(0,0,0,.14);
+      background:#fff7fa;
+    }
+    .loadmore-btn:disabled{ opacity:.6; cursor:not-allowed; }
+
+    /* Autocomplete */
+    .ac-wrap{ position:relative; }
+    .ac-list{
+      position:absolute;
+      top:100%;
+      left:0; right:0;
+      background:#fff;
+      border:1px solid rgba(0,0,0,.12);
+      border-radius:14px;
+      box-shadow:0 14px 30px rgba(0,0,0,.10);
+      margin-top:6px;
+      max-height:280px;
+      overflow:auto;
+      z-index:2000;
+      display:none;
+      padding:6px;
+    }
+    .ac-item{
+      padding:10px 12px;
+      cursor:pointer;
+      font-size:.95rem;
+      border-radius:12px;
+      user-select:none;
+    }
+    .ac-item:hover{ background:#f6f7fb; }
+    .ac-item.active{ background:#eef2ff; }
+    .section-title{ margin-top:18px; text-align:center; font-weight:bold; font-size:24px; }
+
+    /* ✅ Map card ใต้ปุ่มดูเพิ่มเติม */
+    .map-card{
+      background:#fff;
+      border:1px solid rgba(0,0,0,.06);
+      border-radius:18px;
+      box-shadow:0 10px 22px rgba(0,0,0,.06);
+      overflow:hidden;
+    }
+    #listingsMap{
+      height:420px;
+      width:100%;
+    }
+  </style>
+</head>
+
+<body>
+{% set fallback = url_for('static', filename='image/no-image.jpg') %}
+
+<!-- ========================================================= -->
+<!-- 1) TOAST / FLASH MESSAGE                                 -->
+<!-- หน้าที่: แสดงข้อความแจ้งเตือนสั้น ๆ มุมขวาบนของจอ       -->
+<!-- แบ่งเป็น 2 แบบ                                           -->
+<!--   1. flash-toast  = ข้อความจาก Flask flash()            -->
+<!--   2. wlToast      = ข้อความตอนกดบันทึก wishlist         -->
+<!-- ========================================================= -->
+
+<!-- กล่องรวม flash message ที่ส่งมาจากฝั่ง backend -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 2000;">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+
+        <!-- toast แต่ละอันจะเปลี่ยนสีตาม category -->
+        <div class="toast flash-toast align-items-center text-bg-{{ 'success' if category=='success' else ('danger' if category=='danger' else 'secondary') }} border-0 shadow-sm mb-2"
+             role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="2200">
+          <div class="d-flex">
+            <div class="toast-body fw-semibold">{{ message }}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+          </div>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+</div>
+
+<!-- toast แยกเฉพาะสำหรับแจ้งผล wishlist เช่น บันทึกสำเร็จ / ลบออกแล้ว -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 3000;">
+  <div class="toast align-items-center text-bg-dark border-0 shadow-sm" id="wlToast"
+       role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="1800">
+    <div class="d-flex">
+      <div class="toast-body fw-semibold" id="wlToastMsg">สำเร็จ</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto"
+              data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- 2) LOGOUT MODAL                                           -->
+<!-- หน้าที่: กล่องยืนยันก่อนออกจากระบบ                      -->
+<!-- จะถูกเปิดเมื่อกดปุ่ม "ออกจากระบบ" บน navbar            -->
+<!-- ========================================================= -->
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius:18px; overflow:hidden;">
+      <div class="modal-header" style="border-bottom:1px solid #e5e7eb;">
+        <h5 class="modal-title" id="logoutModalLabel" style="font-weight:600;">ยืนยันการออกจากระบบ</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      
+      <div class="modal-body" style="color:#374151;">ต้องการออกจากระบบใช่ไหม?</div>
+      <div class="modal-footer" style="border-top:1px solid #e5e7eb;">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius:14px;">ยกเลิก</button>
+        <a href="{{ url_for('logout') }}" class="btn btn-success"
+           style="border:none;border-radius:14px;background:#118C4F;">ออกจากระบบ</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- 3) NAVBAR                                                 -->
+<!-- หน้าที่: เมนูหลักด้านบนของเว็บ                           -->
+<!-- จุดสำคัญ                                                   -->
+<!--   - ใช้ request.endpoint / request.path เช็คเมนู active  -->
+<!--   - แสดงชื่อผู้ใช้จาก session                           -->
+<!--   - ปุ่มออกจากระบบจะเปิด logoutModal                    -->
+<!-- ========================================================= -->
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container d-flex justify-content-between align-items-center">
+
+    <!-- โลโก้: กดแล้วกลับไปหน้า home -->
+    <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('home') }}">
+      <img src="{{ url_for('static', filename='image/Logo.png') }}" alt="Logo" style="height:60px;">
+      <span class="fs-4 ms-2"></span>
+    </a>
+
+    <!-- เมนูนำทางหลัก -->
+    <ul class="navbar-nav d-flex flex-row gap-4">
+      <li class="nav-item">
+        <a class="nav-link {% if request.endpoint == 'home' %}active{% endif %}"
+           href="{{ url_for('home') }}">🏠<br>หน้าเเรก</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-center {% if request.endpoint == 'listings_page' or request.path.startswith('/listings') or request.path.startswith('/listing') %}active{% endif %}"
+           href="{{ url_for('listings_page') }}">📣<br>ประกาศ</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if request.endpoint in ['recommend_page','recommend'] or request.path.startswith('/recommend') %}active{% endif %}"
+           href="{{ url_for('recommend_page') }}">✨<br>Recommend</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if request.endpoint == 'wishlist_page' or request.path.startswith('/wishlist') %}active{% endif %}"
+           href="{{ url_for('wishlist_page') }}">💖<br>Wishlist</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-center {% if request.endpoint == 'my_listings' or request.path.startswith('/my/listings') %}active{% endif %}"
+           href="{{ url_for('my_listings') }}">📂<br>รายการของฉัน</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if request.path.startswith('/profile') or request.endpoint == 'profile' %}active{% endif %}"
+           href="{{ url_for('profile') }}">👤<br>โปรไฟล์</a>
+      </li>
+    </ul>
+
+    <!-- มุมขวา: ชื่อ user + ปุ่ม logout -->
+    <div class="d-flex align-items-center gap-3">
+      <span class="fw-semibold">{{ session.get('user_name','') }}</span>
+      <a href="#" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#logoutModal">
+        ออกจากระบบ
+      </a>
+    </div>
+  </div>
+</nav>
+
+
+<div class="wrap">
+
+  <!-- ======================================================= -->
+  <!-- 4) SEARCH FORM + HIDDEN INPUTS                          -->
+  <!-- หน้าที่: เป็นฟอร์มหลักของหน้า listings                 -->
+  <!-- เวลากดค้นหา / ดูเพิ่มเติม / เปลี่ยนตัวกรอง             -->
+  <!-- ค่าทั้งหมดจะรวมอยู่ใน form นี้แล้วส่งแบบ GET           -->
+  <!-- ======================================================= -->
+  <div class="filterbar mb-3">
+    <form class="row g-2 align-items-center" method="GET" action="{{ url_for('listings_page') }}" id="filterForm">
+
+      <!-- ช่องค้นหาหลัก + กล่อง autocomplete -->
+      <div class="col-12 col-lg-6 ac-wrap" id="acWrap">
+        <input type="text" class="form-control" id="qInput" name="q"
+               value="{{ request.args.get('q','') }}"
+               placeholder="ค้นหาโครงการ / รายละเอียดประกาศ..."
+               autocomplete="off">
+        <div class="ac-list" id="acList"></div>
+      </div>
+
+      <!-- hidden inputs: ใช้เก็บค่าตัวกรองจริงที่ส่งไป backend -->
+      <!-- แม้บางค่าเลือกจาก modal แต่สุดท้ายจะถูกเก็บใน input ซ่อนพวกนี้ -->
+      <input type="hidden" name="type" id="typeInput" value="{{ request.args.get('type','all') }}">
+
+      <input type="hidden" name="min_price" id="minPriceInput" value="{{ request.args.get('min_price','') }}">
+      <input type="hidden" name="max_price" id="maxPriceInput" value="{{ request.args.get('max_price','') }}">
+
+      <input type="hidden" name="min_size"  id="minSizeInput"  value="{{ request.args.get('min_size','') }}">
+      <input type="hidden" name="max_size"  id="maxSizeInput"  value="{{ request.args.get('max_size','') }}">
+
+      <input type="hidden" name="bedrooms"  id="bedroomsInput"  value="{{ request.args.get('bedrooms','') }}">
+      <input type="hidden" name="bathroom"  id="bathroomInput"  value="{{ request.args.get('bathroom','') }}">
+      <input type="hidden" name="room_types" id="roomTypesInput" value="{{ request.args.get('room_types','') }}">
+
+      <!-- page ใช้สำหรับระบบดูเพิ่มเติม / pagination -->
+      <input type="hidden" name="page" id="pageInput" value="{{ page or request.args.get('page', 1) }}">
+
+
+      <!-- ===================================================== -->
+      <!-- 5) ปุ่มเปิดตัวกรอง                                   -->
+      <!-- หน้าที่: เปิด modal รวมตัวกรองชื่อ filtersHubModal    -->
+      <!-- ตัวเลข badge จะบอกว่าตอนนี้เลือก filter อยู่กี่ตัว   -->
+      <!-- ===================================================== -->
+      <div class="col-6 col-lg-2 d-grid">
+        <button type="button" class="btn-maplike"
+                data-bs-toggle="modal" data-bs-target="#filtersHubModal">
+          <i class="bi bi-funnel"></i>
+          <span>ตัวกรอง</span>
+          <span class="badge-dot" id="filterCountBadge" style="display:none;">0</span>
+        </button>
+      </div>
+
+      <!-- ปุ่มล้างค่า + ค้นหา -->
+      <div class="col-6 col-lg-4 d-flex gap-2 justify-content-end">
+        <a class="btn-soft btn-soft-clear" href="{{ url_for('listings_page') }}">ล้างค่า</a>
+        <button class="btn-soft btn-soft-search" type="submit" id="searchBtn">ค้นหา</button>
+      </div>
+
+      <!-- พื้นที่แสดง chips ว่าตอนนี้เลือก filter อะไรอยู่ -->
+      <div class="col-12">
+        <div id="chipsWrap"></div>
+      </div>
+    </form>
+  </div>
+
+
+  <!-- หัวข้อของหน้า -->
+  <h2 class="section-title">ประกาศ</h2>
+
+
+  <!-- ======================================================= -->
+  <!-- 6) LOOP การ์ดประกาศ                                     -->
+  <!-- หน้าที่: วนแสดงประกาศแต่ละรายการที่ backend ส่งมา      -->
+  <!-- ใช้ Jinja for-loop ({% raw %}{% for l in listings %}{% endraw %}) เพื่อสร้าง card ทีละใบ      -->
+  <!-- ======================================================= -->
+  {% if listings and listings|length > 0 %}
+    <div class="row g-3" id="cardsRow">
+      {% for l in listings %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="cardx">
+
+            <!-- ================================================= -->
+            <!-- 7) ปุ่ม WISHLIST                                  -->
+            <!-- หน้าที่: กดหัวใจเพื่อบันทึก / ยกเลิกบันทึก       -->
+            <!-- data-listing-id จะถูก JS ใช้ตอนยิง API           -->
+            <!-- ถ้า l.is_saved เป็นจริง จะขึ้นหัวใจทึบ            -->
+            <!-- ================================================= -->
+            <button type="button"
+                    class="wish-btn {% if l.is_saved %}saved{% endif %}"
+                    data-listing-id="{{ l.listing_id }}"
+                    aria-label="บันทึกประกาศ">
+              <i class="{% if l.is_saved %}bi bi-heart-fill{% else %}bi bi-heart{% endif %}"></i>
+            </button>
+
+            <!-- รูปปกของประกาศ ถ้าโหลดรูปไม่ได้จะใช้ fallback -->
+            <img class="cover"
+                 src="{{ l.card_image or fallback }}"
+                 onerror="this.onerror=null;this.src='{{ fallback }}';"
+                 alt="cover">
+
+            <div class="p-3">
+
+              <!-- ชื่อโครงการ + badge ว่าเช่าหรือขาย -->
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div class="title">{{ l.project_name }}</div>
+
+                {% if (l.listing_type or '')|lower == 'sale' %}
+                  <span class="badge text-bg-success badge-pill">ขาย</span>
+                {% else %}
+                  <span class="badge text-bg-primary badge-pill">เช่า</span>
+                {% endif %}
+              </div>
+
+              <!-- เขต -->
+              <div class="muted mt-1">
+                <i class="bi bi-geo-alt"></i> {{ l.district or '-' }}
+              </div>
+
+              <!-- ชื่อผู้ลงประกาศ -->
+              <div class="muted mt-1">
+                <i class="bi bi-person"></i> ผู้ลงประกาศ: {{ l.owner_name or '-' }}
+              </div>
+
+              <!-- ราคา + จำนวนห้องนอน/ห้องน้ำ -->
+              <div class="d-flex justify-content-between align-items-center mt-2">
+                <div class="lc-price">
+                  ฿ {{ "{:,.0f}".format(l.price|float) }}
+                  {% if (l.listing_type or '')|lower == 'rent' %}
+                    <span class="text-muted fw-normal" style="font-size:.9rem;">/เดือน</span>
+                  {% endif %}
+                </div>
+
+                <div class="lc-icons">
+                  <span title="ห้องนอน">🛏️ {{ l.bedrooms if l.bedrooms is not none else '-' }}</span>
+                  <span>•</span>
+                  <span title="ห้องน้ำ">🛁 {{ l.bathroom if l.bathroom is not none else '-' }}</span>
+                </div>
+              </div>
+
+              <!-- ประเภทห้อง + ขนาด -->
+              <div class="muted mt-2">
+                ห้อง: {{ l.room_type or '-' }}
+                {% if l.size_sqm is not none %} • {{ l.size_sqm }} ตร.ม.{% endif %}
+              </div>
+
+              <!-- ปุ่มไปหน้ารายละเอียด -->
+              <div class="d-grid mt-3">
+                <a class="btn btn-outline-dark btn-round"
+                   href="{{ url_for('listing_detail', listing_id=l.listing_id) }}">
+                  ดูรายละเอียด
+                </a>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- 8) ปุ่มดูเพิ่มเติม                                     -->
+    <!-- หน้าที่: โหลดหน้าถัดไปของข้อมูลประกาศ                 -->
+    <!-- has_more = มีข้อมูลเหลือหรือไม่                        -->
+    <!-- remaining = เหลืออีกกี่รายการ                          -->
+    <!-- ===================================================== -->
+    <div class="d-flex justify-content-center mt-4">
+      {% if has_more %}
+        {% set shown = ((page or 1) - 1) * (per_load or 12) + (listings|length) %}
+        {% set remaining = (total_count or 0) - shown %}
+        <button type="button" class="loadmore-btn" id="loadMoreBtn">
+          ดูเพิ่มเติม {% if remaining > 0 %}(<span id="remainCount">{{ remaining }}</span>){% endif %}
+        </button>
+      {% endif %}
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- 9) แผนที่                                              -->
+    <!-- หน้าที่: แสดงตำแหน่งโครงการที่พบจากผลลัพธ์การค้นหา    -->
+    <!-- JS จะเอาข้อมูลจาก API / listings ที่กรองแล้วมา plot    -->
+    <!-- ===================================================== -->
+    <div class="mt-4">
+      <div class="map-card">
+        <div class="p-3" style="border-bottom:1px solid #e5e7eb;">
+          <div class="fw-bold">แผนที่โครงการที่พบ</div>
+        </div>
+        <div id="listingsMap"></div>
+      </div>
+    </div>
+
+  {% else %}
+    <!-- กรณีไม่พบข้อมูล -->
+    <div class="empty">ยังไม่มีประกาศ หรือไม่พบรายการตามที่ค้นหา</div>
+  {% endif %}
+
+</div>
+
+
+<!-- ========================================================= -->
+<!-- 10) MODALS ของตัวกรอง                                     -->
+<!-- หลักการทำงานโดยรวม                                         -->
+<!--   - เริ่มจากเปิด filtersHubModal                           -->
+<!--   - จากนั้นค่อยเลือก modal ย่อย เช่น ราคา / พื้นที่ / ห้อง -->
+<!--   - เมื่อกดตกลง JS จะเอาค่าที่เลือกไปใส่ hidden inputs     -->
+<!--   - แล้วค่อย submit form หรือใช้ค่านั้นแสดงบนหน้า         -->
+<!-- ========================================================= -->
+
+
+<!-- ========================================================= -->
+<!-- 10.1) FILTER HUB MODAL                                    -->
+<!-- หน้าที่: เป็นหน้ารวมตัวกรองทั้งหมด                        -->
+<!-- มีทั้งประเภทประกาศ และปุ่มไปยัง modal ย่อยแต่ละตัว        -->
+<!-- ========================================================= -->
+<div class="modal fade" id="filtersHubModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">ตัวกรอง</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+
+      
+
+      <div class="modal-body">
+        <!-- เลือกประเภทประกาศ: ทั้งหมด / ซื้อ / เช่า -->
+        <div class="mb-3">
+          <div class="fw-semibold mb-2">ประเภทประกาศ</div>
+          <div class="seg">
+            <button type="button" id="typeAllBtn">ทั้งหมด</button>
+            <button type="button" id="typeSaleBtn">ซื้อ</button>
+            <button type="button" id="typeRentBtn">เช่า</button>
+          </div>
+        </div>
+
+        <!-- ปุ่มแต่ละอันเปิด modal ย่อย -->
+        <div class="d-grid gap-2">
+          <button type="button" class="filter-like text-start" data-bs-toggle="modal" data-bs-target="#priceModal">
+            <span>ราคา</span>
+            <span class="filter-hint" id="priceHint"></span>
+          </button>
+
+          <button type="button" class="filter-like text-start" data-bs-toggle="modal" data-bs-target="#sizeModal">
+            <span>พื้นที่</span>
+            <span class="filter-hint" id="sizeHint"></span>
+          </button>
+
+          <button type="button" class="filter-like text-start" data-bs-toggle="modal" data-bs-target="#bedModal">
+            <span>ห้องนอน</span>
+            <span class="filter-hint" id="bedHint"></span>
+          </button>
+
+          <button type="button" class="filter-like text-start" data-bs-toggle="modal" data-bs-target="#bathModal">
+            <span>ห้องน้ำ</span>
+            <span class="filter-hint" id="bathHint"></span>
+          </button>
+
+          <button type="button" class="filter-like text-start" data-bs-toggle="modal" data-bs-target="#roomTypeModal">
+            <span>ประเภทห้อง</span>
+            <span class="filter-hint" id="roomTypeHint"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <a class="btn btn-light" style="border-radius:12px;" href="{{ url_for('listings_page') }}">ล้างทั้งหมด</a>
+        <button type="button" class="btn btn-success" style="border-radius:12px;background:#118C4F;border:0;" data-bs-dismiss="modal">
+          ตกลง
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- 10.2) PRICE MODAL                                         -->
+<!-- หน้าที่: เลือกราคาต่ำสุด / สูงสุด                         -->
+<!-- ค่าที่เลือกสุดท้ายจะไปเก็บใน minPriceInput / maxPriceInput -->
+<!-- ========================================================= -->
+<div class="modal fade" id="priceModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="priceModalTitle">ราคา</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <div class="text-muted small mb-2" id="priceModalSub">เลือกต่ำสุด/สูงสุด</div>
+
+        <div class="row g-3">
+
+          <div class="col-6">
+            <div class="fw-semibold mb-2">ต่ำสุด</div>
+            <div class="dd-wrap" id="minPriceDD">
+              <div class="dd-input">
+                <span class="cur">฿</span>
+                <input type="text" id="minPriceTmp" placeholder="ขั้นต่ำ" autocomplete="off">
+                <button type="button" class="toggle" aria-label="เปิด"><i class="bi bi-chevron-down"></i></button>
+              </div>
+              <div class="dd-panel" id="minPricePanel"></div>
+            </div>
+          </div>
+
+          <div class="col-6">
+            <div class="fw-semibold mb-2">สูงสุด</div>
+            <div class="dd-wrap" id="maxPriceDD">
+              <div class="dd-input">
+                <span class="cur">฿</span>
+                <input type="text" id="maxPriceTmp" placeholder="สูงสุด" autocomplete="off">
+                <button type="button" class="toggle" aria-label="เปิด"><i class="bi bi-chevron-down"></i></button>
+              </div>
+              <div class="dd-panel" id="maxPricePanel"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" style="border-radius:12px;" id="priceClearBtn">ล้าง</button>
+        <button type="button" class="btn btn-success" style="border-radius:12px;background:#118C4F;border:0;" data-bs-dismiss="modal" id="priceApplyBtn">ตกลง</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- 10.3) SIZE MODAL                                          -->
+<!-- หน้าที่: เลือกขนาดห้องต่ำสุด / สูงสุด                     -->
+<!-- ค่าที่เลือกสุดท้ายจะไปเก็บใน minSizeInput / maxSizeInput  -->
+<!-- ========================================================= -->
+<div class="modal fade" id="sizeModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">พื้นที่</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <div class="text-muted small mb-2">เลือกต่ำสุด/สูงสุด (ตร.ม.) หรือพิมพ์เองได้</div>
+
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="fw-semibold mb-2">ต่ำสุด</div>
+            <div class="dd-wrap" id="minSizeDD">
+              <div class="dd-input">
+                <span class="cur">ตร.ม.</span>
+                <input type="text" id="minSizeTmp" placeholder="ขั้นต่ำ" autocomplete="off" inputmode="numeric">
+                <button type="button" class="toggle" aria-label="เปิด"><i class="bi bi-chevron-down"></i></button>
+              </div>
+              <div class="dd-panel" id="minSizePanel"></div>
+            </div>
+          </div>
+
+          <div class="col-6">
+            <div class="fw-semibold mb-2">สูงสุด</div>
+            <div class="dd-wrap" id="maxSizeDD">
+              <div class="dd-input">
+                <span class="cur">ตร.ม.</span>
+                <input type="text" id="maxSizeTmp" placeholder="สูงสุด" autocomplete="off" inputmode="numeric">
+                <button type="button" class="toggle" aria-label="เปิด"><i class="bi bi-chevron-down"></i></button>
+              </div>
+              <div class="dd-panel" id="maxSizePanel"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" style="border-radius:12px;" id="sizeClearBtn">ล้าง</button>
+        <button type="button" class="btn btn-success" style="border-radius:12px;background:#118C4F;border:0;" data-bs-dismiss="modal" id="sizeApplyBtn">ตกลง</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- 10.4) BEDROOM MODAL                                       -->
+<!-- หน้าที่: เลือกจำนวนห้องนอนแบบหลายค่า                     -->
+<!-- ตัวเลือกจริงจะถูก JS สร้างใส่ลงใน #bedListBox           -->
+<!-- ========================================================= -->
+<div class="modal fade" id="bedModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">ห้องนอน</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <div class="text-muted small mb-2">เลือกได้หลายค่า</div>
+        <div id="bedListBox" class="d-grid gap-2"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" style="border-radius:12px;" id="bedClearBtn">ล้าง</button>
+        <button type="button" class="btn btn-success" style="border-radius:12px;background:#118C4F;border:0;" data-bs-dismiss="modal" id="bedApplyBtn">ตกลง</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- 10.5) BATHROOM MODAL                                      -->
+<!-- หน้าที่: เลือกจำนวนห้องน้ำแบบหลายค่า                     -->
+<!-- ตัวเลือกจริงจะถูก JS สร้างใส่ลงใน #bathListBox          -->
+<!-- ========================================================= -->
+<div class="modal fade" id="bathModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">ห้องน้ำ</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <div class="text-muted small mb-2">เลือกได้หลายค่า</div>
+        <div id="bathListBox" class="d-grid gap-2"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" style="border-radius:12px;" id="bathClearBtn">ล้าง</button>
+        <button type="button" class="btn btn-success" style="border-radius:12px;background:#118C4F;border:0;" data-bs-dismiss="modal" id="bathApplyBtn">ตกลง</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ========================================================= -->
+<!-- 10.6) ROOM TYPE MODAL                                     -->
+<!-- หน้าที่: เลือกประเภทห้องแบบหลายค่า                        -->
+<!-- เช่น Studio, 1 Bedroom, 2 Bedroom ฯลฯ                     -->
+<!-- ตัวเลือกจริงจะถูก JS สร้างใส่ลงใน #roomTypeList         -->
+<!-- ========================================================= -->
+<div class="modal fade" id="roomTypeModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">ประเภทห้อง</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <div class="text-muted small mb-2">เลือกได้หลายค่า</div>
+        <div id="roomTypeList" class="d-grid gap-2"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-light" style="border-radius:12px;" id="roomClearBtn">ล้าง</button>
+        <button type="button" class="btn btn-success" style="border-radius:12px;background:#118C4F;border:0;" data-bs-dismiss="modal" id="roomApplyBtn">ตกลง</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<script>
+  // =============================
+  // DOM ELEMENTS
+  // =============================
+
+// =============================
+// 1) ช่อง input หลัก / hidden input
+// ใช้เก็บค่าค้นหาและค่าตัวกรองจริง
+// =============================
+const qInput = document.getElementById("qInput");              // ช่องค้นหาหลัก
+const typeInput = document.getElementById("typeInput");        // hidden input เก็บประเภทประกาศ all/sale/rent
+
+const minPriceInput = document.getElementById("minPriceInput"); // hidden input ราคาต่ำสุด
+const maxPriceInput = document.getElementById("maxPriceInput"); // hidden input ราคาสูงสุด
+const minSizeInput  = document.getElementById("minSizeInput");  // hidden input พื้นที่ต่ำสุด
+const maxSizeInput  = document.getElementById("maxSizeInput");  // hidden input พื้นที่สูงสุด
+
+const bedroomsInput  = document.getElementById("bedroomsInput");   // hidden input ห้องนอน
+const bathroomInput  = document.getElementById("bathroomInput");   // hidden input ห้องน้ำ
+const roomTypesInput = document.getElementById("roomTypesInput");  // hidden input ประเภทห้อง
+
+
+// =============================
+// 2) ช่อง input ชั่วคราวใน modal
+// ใช้ตอนผู้ใช้กำลังกดเลือกค่าใน popup
+// ยังไม่ใช่ค่าจริงที่ส่งไป backend ทันที
+// =============================
+const minPriceTmp = document.getElementById("minPriceTmp");   // ช่องกรอกราคาต่ำสุดใน modal ราคา
+const maxPriceTmp = document.getElementById("maxPriceTmp");   // ช่องกรอกราคาสูงสุดใน modal ราคา
+const minSizeTmp  = document.getElementById("minSizeTmp");    // ช่องกรอกพื้นที่ต่ำสุดใน modal พื้นที่
+const maxSizeTmp  = document.getElementById("maxSizeTmp");    // ช่องกรอกพื้นที่สูงสุดใน modal พื้นที่
+
+
+// =============================
+// 3) ข้อความหัว modal ราคา
+// ใช้เปลี่ยนข้อความด้านบนของ modal ราคา
+// =============================
+const priceModalTitle = document.getElementById("priceModalTitle"); // หัวข้อ modal ราคา
+const priceModalSub   = document.getElementById("priceModalSub");   // ข้อความอธิบายใต้หัวข้อ
+
+
+// =============================
+// 4) ปุ่มล้าง / ปุ่มตกลง ของ modal ราคาและพื้นที่
+// =============================
+const priceClearBtn = document.getElementById("priceClearBtn"); // ปุ่มล้างค่า modal ราคา
+const priceApplyBtn = document.getElementById("priceApplyBtn"); // ปุ่มตกลง modal ราคา
+const sizeClearBtn  = document.getElementById("sizeClearBtn");  // ปุ่มล้างค่า modal พื้นที่
+const sizeApplyBtn  = document.getElementById("sizeApplyBtn");  // ปุ่มตกลง modal พื้นที่
+
+
+// =============================
+// 5) กล่องรายการ + ปุ่ม ของ modal ห้องนอน/ห้องน้ำ
+// =============================
+const bedListBox   = document.getElementById("bedListBox");    // กล่องแสดงตัวเลือกห้องนอน
+const bathListBox  = document.getElementById("bathListBox");   // กล่องแสดงตัวเลือกห้องน้ำ
+const bedClearBtn  = document.getElementById("bedClearBtn");   // ปุ่มล้างค่าห้องนอน
+const bedApplyBtn  = document.getElementById("bedApplyBtn");   // ปุ่มตกลงห้องนอน
+const bathClearBtn = document.getElementById("bathClearBtn");  // ปุ่มล้างค่าห้องน้ำ
+const bathApplyBtn = document.getElementById("bathApplyBtn");  // ปุ่มตกลงห้องน้ำ
+
+
+// =============================
+// 6) กล่องรายการ + ปุ่ม ของ modal ประเภทห้อง
+// =============================
+const roomTypeList = document.getElementById("roomTypeList");  // กล่องแสดงตัวเลือกประเภทห้อง
+const roomClearBtn = document.getElementById("roomClearBtn");  // ปุ่มล้างค่าประเภทห้อง
+const roomApplyBtn = document.getElementById("roomApplyBtn");  // ปุ่มตกลงประเภทห้อง
+
+
+// =============================
+// 7) ตัวเลข badge นับจำนวน filter
+// =============================
+const filterCountBadge = document.getElementById("filterCountBadge"); // วงกลมแดงที่โชว์ว่าตอนนี้เลือก filter ไปกี่ตัว
+
+
+// =============================
+// 8) ข้อความสรุปสั้น ๆ ข้างปุ่ม filter ใน modal รวม
+// =============================
+const priceHint    = document.getElementById("priceHint");      // ข้อความสรุปราคา
+const sizeHint     = document.getElementById("sizeHint");       // ข้อความสรุปพื้นที่
+const bedHint      = document.getElementById("bedHint");        // ข้อความสรุปห้องนอน
+const bathHint     = document.getElementById("bathHint");       // ข้อความสรุปห้องน้ำ
+const roomTypeHint = document.getElementById("roomTypeHint");   // ข้อความสรุปประเภทห้อง
+
+
+// =============================
+// 9) ปุ่มเลือกประเภทประกาศ
+// ใช้สลับ all / sale / rent
+// =============================
+const typeAllBtn  = document.getElementById("typeAllBtn");   // ปุ่ม “ทั้งหมด”
+const typeSaleBtn = document.getElementById("typeSaleBtn");  // ปุ่ม “ซื้อ”
+const typeRentBtn = document.getElementById("typeRentBtn");  // ปุ่ม “เช่า”
+
+
+// =============================
+// 10) dropdown ราคา
+// DD = dropdown
+// Panel = กล่องรายการที่เด้งลงมา
+// =============================
+const minPriceDD    = document.getElementById("minPriceDD");      // ตัวครอบ dropdown ราคาต่ำสุด
+const maxPriceDD    = document.getElementById("maxPriceDD");      // ตัวครอบ dropdown ราคาสูงสุด
+const minPricePanel = document.getElementById("minPricePanel");   // กล่องรายการราคาต่ำสุด
+const maxPricePanel = document.getElementById("maxPricePanel");   // กล่องรายการราคาสูงสุด
+
+
+// =============================
+// 11) dropdown พื้นที่
+// =============================
+const minSizeDD    = document.getElementById("minSizeDD");      // ตัวครอบ dropdown พื้นที่ต่ำสุด
+const maxSizeDD    = document.getElementById("maxSizeDD");      // ตัวครอบ dropdown พื้นที่สูงสุด
+const minSizePanel = document.getElementById("minSizePanel");   // กล่องรายการพื้นที่ต่ำสุด
+const maxSizePanel = document.getElementById("maxSizePanel");   // กล่องรายการพื้นที่สูงสุด
+
+
+// =============================
+// 12) ส่วนหลักของฟอร์มและปุ่มโหลดเพิ่ม
+// =============================
+const chipsWrap   = document.getElementById("chipsWrap");      // พื้นที่แสดง chip ของ filter ที่เลือก
+const filterForm  = document.getElementById("filterForm");     // ฟอร์มหลักของหน้า listings
+const pageInput   = document.getElementById("pageInput");      // hidden input เก็บเลขหน้า
+const searchBtn   = document.getElementById("searchBtn");      // ปุ่มค้นหา
+const loadMoreBtn = document.getElementById("loadMoreBtn");    // ปุ่มดูเพิ่มเติม
+
+
+// =============================
+// 13) autocomplete
+// =============================
+const acWrap = document.getElementById("acWrap");   // ตัวครอบ autocomplete
+const acList = document.getElementById("acList");   // กล่องรายการคำแนะนำที่เด้งลงมา
+
+
+
+  let BED_OPTIONS = []; //ตัวเลือกห้องนอนทั้งหมด ที่จะเอาไปแสดงใน modal
+  let BATH_OPTIONS = [];
+  let roomTypeOptions = [];
+
+
+  let lastType = (typeInput?.value || "all").toLowerCase(); //เอาไว้จำว่า ประเภทประกาศล่าสุดคืออะไร พวก ซื้ ขาย
+
+  let acTimer = null;
+  let acData = []; //เก็บ ข้อมูลคำแนะนำ autocomplete
+
+  let LMAP = null; //เก็บ object แผนที่ Leaflet หลัก
+  let LAYER = null;
+  let mapRefreshTimer = null;
+  let mapAbort = null;
+
+  
+ // =========================================================
+  // Listings Page JS (จัดหมวดให้อ่านง่ายขึ้น)
+  // - Flash Toast
+  // - Wishlist Toggle
+  // - Filters / Chips / Modal
+  // - Autocomplete
+  // - Load More
+  // - Map
+  // =========================================================
+
+
+  // =============================
+  // COMMON HELPERS
+  // =============================
+  function escapeHtml(str){
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  // เเปลง CSV เป็น Array
+  function parseCSV(raw){
+    const t = String(raw || "").trim();
+    if(!t) return [];
+    return t.split(",").map(x => x.trim()).filter(Boolean);
+  }
+ // เเปลง Array เป็น CSV
+  function toCSV(list){
+    return (list || []).map(x => String(x).trim()).filter(Boolean).join(", ");
+  }
+  
+  // เอาตัวเลขออกจากtext
+  function cleanNumberText(s){
+    if (s == null) return "";
+    let t = String(s).trim();
+    if (!t || t === "ไม่ระบุ") return "";
+    t = t.replace(/,/g, "");
+    const m = t.match(/(\d+(?:\.\d+)?)/);
+    return m ? m[1] : "";
+  }
+
+  // จัดรูปเป็นเงินไทย
+  function fmtMoney(n){
+    const x = Number(n);
+    if (Number.isNaN(x)) return "";
+    return x.toLocaleString("th-TH");
+  }
+
+  // ลบค่าซ้ำออก แล้วเรียงลำดับ
+  function uniqSortPlus(arr){
+    const u = Array.from(new Set((arr || []).map(x => String(x).trim()).filter(Boolean)));
+    return u.sort((a, b) => {
+      const ax = (a === "3+") ? 99 : Number(a);
+      const bx = (b === "3+") ? 99 : Number(b);
+
+      if (Number.isNaN(ax) && Number.isNaN(bx)) return a.localeCompare(b, "th");
+      if (Number.isNaN(ax)) return 1;
+      if (Number.isNaN(bx)) return -1;
+      return ax - bx;
+    });
+  }
+
+  // อ่านค่าประเภทประกาศปัจจุบันจาก hidden input ของ sale rent all
+  function getType(){
+    return (typeInput?.value || "all").toLowerCase();
+  }
+
+  // เเปลงข้อความ
+  function typeLabel(t){
+    if (t === "sale") return "ซื้อ";
+    if (t === "rent") return "เช่า";
+    return "ทั้งหมด";
+  }
+
+  // สร้าง chip แสดงตัวกรองที่เลือกไว้
+  function addChip(text, onRemove){
+    const chip = document.createElement("span");
+    chip.className = "chip";
+    chip.innerHTML = `<span>${escapeHtml(text)}</span><span class="x" aria-label="ลบ">✕</span>`;
+
+    chip.querySelector(".x")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      onRemove?.();
+    });
+
+    chipsWrap?.appendChild(chip);
+  }
+
+  // =============================
+  // TOAST
+  // =============================
+  function showFlashToasts(){
+    document.querySelectorAll(".toast.flash-toast")
+      .forEach(t => new bootstrap.Toast(t).show());
+  }
+
+  function showWlToast(msg){
+    const toastEl = document.getElementById("wlToast");
+    const toastMsg = document.getElementById("wlToastMsg");
+    if(!toastEl || !toastMsg) return;
+
+    toastMsg.textContent = msg || "สำเร็จ";
+    new bootstrap.Toast(toastEl).show();
+  }
+
+  // =============================
+  // PAGINATION ACTIONS
+  // =============================
+
+  // รีเซ็ต page กลับไปเป็น 1 เสมอ ตอนกดค้นหา
+  function bindPaginationActions(){
+    searchBtn?.addEventListener("click", () => {
+      if(pageInput) pageInput.value = "1";
+    });
+
+    // อ่านเลขหน้าปัจจุบันจาก hidden input ละ +1
+    loadMoreBtn?.addEventListener("click", () => {
+      const cur = Number(pageInput?.value || "1") || 1;
+      if(pageInput) pageInput.value = String(cur + 1);
+      filterForm?.submit();
+    });
+  }
+
+  // =============================
+  // WISHLIST
+  // =============================
+
+  function bindWishlistToggle(){
+    document.addEventListener("click", async (e) => {
+      const btn = e.target.closest(".wish-btn");
+      if(!btn) return;
+
+      // อ่าน listing_id จาก attribute data-listing-id ของปุ่มหัวใจ
+      const listingId = btn.getAttribute("data-listing-id");
+      if(!listingId) return;
+      btn.disabled = true;
+
+      // ยิง request ไป backend เพื่อ toggle wishlist
+      try{
+        const res = await fetch("/api/wishlist/toggle", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ listing_id: Number(listingId) })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if(!res.ok) throw new Error(data?.error || "error");
+
+        // !! เอาไว้แปลงค่าให้เป็น boolean 
+        const saved = !!data.saved;
+        btn.classList.toggle("saved", saved); 
+
+        // เปลี่ยนไอคอนหัวใจ
+        const icon = btn.querySelector("i");
+        if(icon){
+          icon.className = saved ? "bi bi-heart-fill" : "bi bi-heart";
+        }
+
+        showWlToast(saved ? "บันทึกประกาศเเล้ว" : "ยกเลิกบันทึกแล้ว");
+      }catch(err){
+        console.error(err);
+        showWlToast("บันทึก/ยกเลิกไม่สำเร็จ");
+      }finally{
+        btn.disabled = false;
+      }
+    });
+  }
+
+  // =============================
+  // PRICE / SIZE PRESETS
+  // =============================
+  // สร้างรายการ "ราคาซื้อ"
+  function buildSalePrices(){
+    const out = ["ไม่ระบุ"];
+    for(let v = 500000; v <= 10000000; v += 500000) out.push(v); // เพิ่มช่วงราคา 500,000 ถึง 10,000,000 เพิ่มทีละ 500,000
+    for(let v = 11000000; v <= 20000000; v += 1000000) out.push(v);
+    for(let v = 33000000; v <= 20000000; v += 1000000) out.push(v);
+    out.push(50000000); // เพิ่มค่าราคาสูงมากพิเศษไว้ท้ายสุด
+    return out;
+  }
+  // สร้างรายการ "ราคาเช่า"
+  function buildRentPrices(){
+    const out = ["ไม่ระบุ"];
+    for(let v = 2000; v <= 10000; v += 500) out.push(v);
+    for(let v = 11000; v <= 30000; v += 1000) out.push(v);
+    for(let v = 32000; v <= 60000; v += 2000) out.push(v);
+    for(let v = 65000; v <= 100000; v += 5000) out.push(v);
+    for(let v = 110000; v <= 150000; v += 10000) out.push(v);
+    return out;
+  }
+  // เรียกใช้ฟังก์ชันเพื่อสร้าง array ราคาซื้อและราคาเช่าเก็บไว้ใช้งาน
+  const SALE_PRICES = buildSalePrices();
+  const RENT_PRICES = buildRentPrices();
+
+// รายการขนาดห้อง (ตร.ม.) ที่กำหนดไว้ล่วงหน้า
+  const SIZE_OPTIONS = [
+    "ไม่ระบุ",
+    23,24,25,28,30,
+    35,40,45,50,55,60,70,80,90,100,
+    120,150,180,200,250,300,350,400,450,500,
+    600,700,800,900,1000
+  ];
+
+// คืนค่ารายการราคาตามประเภทประกาศปัจจุบัน
+  function currentPriceOptions(){
+    return getType() === "rent" ? RENT_PRICES : SALE_PRICES;
+  }
+
+  
+  // =============================
+  // AUTOCOMPLETE
+  // =============================
+
+  // เปิดกล่อง autocomplete
+  function openAc(){
+    if(!acData.length){
+      closeAc();
+      return;
+    }
+    acList.style.display = "block";
+  }
+  // ปิดกล่อง
+  function closeAc(){
+    acList.style.display = "none";
+  }
+
+  // เอาข้อมูลคำแนะนำที่ได้มา สร้างเป็นรายการใน HTML
+  function renderAc(list){
+    acData = list || [];
+    acList.innerHTML = "";
+
+    if(!acData.length){
+      closeAc();
+      return;
+    }
+
+     // วนสร้าง item แต่ละตัว
+    acData.forEach((name) => {
+      const div = document.createElement("div");
+      div.className = "ac-item";
+      div.dataset.value = name; //ค่าจิง
+      div.textContent = name; //ที่เเสดง
+
+
+      div.addEventListener("mousedown", (e) => { //ถ้าคลิก
+        e.preventDefault();
+        qInput.value = name; //เอามาใส่ใน input
+        closeAc();
+        calcFilterCount(); //อัพเดตจำนวนตัวนับ
+      });
+
+      acList.appendChild(div);
+    });
+
+    openAc();
+  }
+
+  // ขอคำแนะนำจาก backend ตามคำที่ผู้ใช้พิมพ์
+  async function fetchSuggest(term){
+    const res = await fetch(`/api/projects/suggest?term=${encodeURIComponent(term)}`);
+    const data = await res.json().catch(() => ({}));
+    return data.suggestions || [];
+  }
+
+  // ผูก event ต่าง ๆ ที่เกี่ยวกับ autocomplete เข้ากับช่องค้นหา
+  function bindAutocomplete(){
+    qInput?.addEventListener("input", () => {
+      const term = (qInput.value || "").trim();
+      if(acTimer) clearTimeout(acTimer);
+
+      acTimer = setTimeout(async () => {
+        if(!term){
+          renderAc([]);
+          calcFilterCount();
+          return;
+        }
+
+        // ดึงคำแนะนำจาก backend มา render เป็นรายการ
+        try{
+          const sugg = await fetchSuggest(term);
+          renderAc(sugg);
+
+        }catch(err){
+          console.error(err);
+          closeAc();
+
+        }finally{
+          // ไม่ว่า success หรือ error ให้อัปเดต filter count
+          calcFilterCount();
+        }
+      }, 180);
+    });
+
+  // ถ้าคลิกนอกกล่อง autocomplete ให้ปิดรายการ
+    document.addEventListener("click", (e) => {
+      if(acWrap && !acWrap.contains(e.target)) closeAc();
+    });
+  }
+
+  // =============================
+  // CHIPS / HINTS / FILTER COUNT
+  // =============================
+
+  // อัปเดตข้อความสรุปสั้น ๆ ที่แสดงใน modal รวม
+  function updateHints(){
+    const a = (minPriceInput.value || "").trim();
+    const b = (maxPriceInput.value || "").trim();
+    priceHint.textContent = (a || b) ? `(${a ? fmtMoney(a) : "0"} - ${b ? fmtMoney(b) : "∞"})` : "";
+
+    const s1 = (minSizeInput.value || "").trim();
+    const s2 = (maxSizeInput.value || "").trim();
+    sizeHint.textContent = (s1 || s2) ? `(${s1 ? s1 : "0"} - ${s2 ? s2 : "∞"} ตร.ม.)` : "";
+
+    const beds = parseCSV(bedroomsInput.value);
+    bedHint.textContent = beds.length ? `(เลือก ${beds.length})` : "";
+
+    const baths = parseCSV(bathroomInput.value);
+    bathHint.textContent = baths.length ? `(เลือก ${baths.length})` : "";
+
+    const rts = parseCSV(roomTypesInput.value);
+    roomTypeHint.textContent = rts.length ? `(เลือก ${rts.length})` : "";
+  }
+
+  // สร้าง chip ทั้งหมดใหม่ตาม filter ปัจจุบัน
+  function renderAllChips(){
+    chipsWrap.innerHTML = "";
+    const typ = getType();
+    if(typ !== "all"){  //  chip ตามประเภท
+      addChip(`ประเภท: ${typeLabel(typ)}`, () => setType("all"));
+    }
+    const q = (qInput?.value || "").trim();
+    if(q){
+      addChip(`ค้นหา: ${q}`, () => { //chip คำค้นหา
+        qInput.value = "";
+        closeAc();
+        calcFilterCount();
+      });
+    }
+
+    if(minPriceInput.value || maxPriceInput.value){  // chip ราคา
+      const a = minPriceInput.value ? fmtMoney(minPriceInput.value) : "0";
+      const b = maxPriceInput.value ? fmtMoney(maxPriceInput.value) : "∞";
+      addChip(`ราคา: ${a}-${b}`, () => {
+        minPriceInput.value = "";
+        maxPriceInput.value = "";
+        calcFilterCount();
+      });
+    }
+
+    if(minSizeInput.value || maxSizeInput.value){ // chip พื้นที่
+      const a = minSizeInput.value ? minSizeInput.value : "0";
+      const b = maxSizeInput.value ? maxSizeInput.value : "∞";
+      addChip(`พื้นที่: ${a}-${b} ตร.ม.`, () => {
+        minSizeInput.value = "";
+        maxSizeInput.value = "";
+        calcFilterCount();
+      });
+    }
+
+    parseCSV(bedroomsInput.value).forEach(v => { // วนสร้าง chip ห้องนอนทีละค่า
+      addChip(`ห้องนอน: ${v}`, () => {
+        const next = parseCSV(bedroomsInput.value).filter(x => x !== v);
+        bedroomsInput.value = toCSV(next); // แปลงกลับเป็น csv แล้วเก็บลง hidden input
+        renderBedModal();
+        calcFilterCount();
+      });
+    });
+
+    parseCSV(bathroomInput.value).forEach(v => {
+      addChip(`ห้องน้ำ: ${v}`, () => {
+        const next = parseCSV(bathroomInput.value).filter(x => x !== v);
+        bathroomInput.value = toCSV(next);
+        renderBathModal();
+        calcFilterCount();
+      });
+    });
+
+    parseCSV(roomTypesInput.value).forEach(v => {
+      addChip(`ห้อง: ${v}`, () => {
+        const next = parseCSV(roomTypesInput.value).filter(x => x !== v);
+        roomTypesInput.value = toCSV(next);
+        renderRoomTypeModal(roomTypeOptions);
+        calcFilterCount();
+      });
+    });
+  }
+
+  // นับค่าว่าเลือก filter อยู่เท่าไหร่
+  function calcFilterCount(){
+    let c = 0;
+    const q = (qInput?.value || "").trim();
+    const typ = getType();
+
+    if(q) c++;
+    if(typ !== "all") c++;
+    if(minPriceInput.value) c++;
+    if(maxPriceInput.value) c++;
+    if(minSizeInput.value) c++;
+    if(maxSizeInput.value) c++;
+    if(parseCSV(bedroomsInput.value).length) c++;
+    if(parseCSV(bathroomInput.value).length) c++;
+    if(parseCSV(roomTypesInput.value).length) c++;
+
+    if(filterCountBadge){
+      if(c > 0){
+        filterCountBadge.style.display = "inline-flex";
+        filterCountBadge.textContent = String(c);
+      }else{
+        filterCountBadge.style.display = "none";
+        filterCountBadge.textContent = "0";
+      }
+    }
+
+    updateHints();
+    renderAllChips();
+    scheduleMapRefresh();
+  }
+
+// =============================
+//          TYPE SEGMENT
+// =============================
+
+  // รับค่าประเภทที่ต้องการตั้ง เช่น "all", "sale", "rent"
+  function setType(t){
+    const next = (t || "all").toLowerCase();
+    typeInput.value = next; //เอาค่าลง hidden
+
+    [typeAllBtn, typeSaleBtn, typeRentBtn].forEach(b => b?.classList.remove("active"));
+
+    // ใส่ class active ให้ปุ่มที่ตรงกับประเภทที่เลือก
+    if(next === "sale") typeSaleBtn?.classList.add("active");
+    else if(next === "rent") typeRentBtn?.classList.add("active");
+    else typeAllBtn?.classList.add("active");
+
+    
+    if(next !== lastType){
+      minPriceInput.value = "";// ให้ล้างช่วงราคาที่เลือกไว้
+      maxPriceInput.value = "";
+    }
+    // จำค่าประเภทล่าสุดไว้ใน state
+    lastType = next;
+
+    renderPricePanels();
+    calcFilterCount();
+  }
+
+  // ผูกปุ่ม
+  function bindTypeSegment(){
+    typeAllBtn?.addEventListener("click", () => setType("all"));
+    typeSaleBtn?.addEventListener("click", () => setType("sale"));
+    typeRentBtn?.addEventListener("click", () => setType("rent"));
+  }
+
+  // =============================
+  // DROPDOWN / RADIO PANELS
+  // จัดการ dropdown และรายการตัวเลือกแบบ radio
+// ===============================
+// panelEl = panel ที่จะเอารายการไปใส่
+// groupName = ชื่อกลุ่ม radio
+// currentValue = ค่าที่เลือกอยู่ตอนนี้
+// values = รายการค่าทั้งหมด
+// labelFn = ฟังก์ชันแปลงค่าจริงเป็นข้อความ
+// onPick = ทำอะไรต่อเมื่อผู้ใช้เลือกค่
+// =============================
+
+
+
+  // สร้างรายการตัวเลือกแบบ radio ลงใน panel ที่ส่งเข้ามา
+  function renderRadioList(panelEl, groupName, currentValue, values, labelFn, onPick){
+
+    panelEl.innerHTML = "";
+
+    values.forEach((v, idx) => {
+      const raw = (v === "ไม่ระบุ") ? "" : String(v); // raw = ค่าจริงที่ใช้ในระบบ
+      const label = labelFn(v);                     //label = ข้อความที่แสดงให้ผู้ใช้เห็น
+      const id = `${groupName}_${idx}`;               // id ของ radio แต่ละตัว
+      const checked = (currentValue === raw);           // checked = ตัวนี้ถูกเลือกอยู่หรือไม่
+
+       // สร้าง row 1 เเถว
+      const row = document.createElement("div");
+      row.className = "dd-item";
+      row.innerHTML = `
+        <input type="radio" name="${groupName}" id="${id}" ${checked ? "checked" : ""}>
+        <div class="txt">${escapeHtml(label)}</div>
+      `;
+
+      row.addEventListener("click", () => onPick(raw, label)); 
+      panelEl.appendChild(row); // เอา row ไปใส่ใน panel
+    });
+  }
+  
+  // ฟังชัน เปิด ปิด
+  function showPanel(panelEl){ panelEl.style.display = "block"; }
+  function hidePanel(panelEl){ panelEl.style.display = "none"; }
+
+
+
+  // สร้าง panel ราคาต่ำสุดและราคาสูงสุด
+  function renderPricePanels(){
+    const t = getType();
+
+    if(t === "rent"){
+      priceModalTitle.textContent = "ราคาเช่า";
+      priceModalSub.textContent = "เลือกต่ำสุด/สูงสุด (บาท/เดือน)";
+    }else{
+      priceModalTitle.textContent = "ราคาซื้อ";
+      priceModalSub.textContent = "เลือกต่ำสุด/สูงสุด (บาท)";
+    }
+
+    // อ่านค่าปัจจุบันจาก input ชั่วคราว แล้วดึงเลขล้วนออกมา
+    const minRaw = cleanNumberText(minPriceTmp.value);
+    const maxRaw = cleanNumberText(maxPriceTmp.value);
+    const opts = currentPriceOptions();  // เลือกชุดราคาที่เหมาะกับประเภท current type
+
+    
+    // สร้าง panel ราคาต่ำสุด
+    renderRadioList(
+      minPricePanel,
+      "minPriceRadio",
+      minRaw,
+      opts,
+      (v) => (v === "ไม่ระบุ") ? "ไม่ระบุ" : fmtMoney(v),
+      (raw, label) => {
+        minPriceTmp.value = raw ? label : "";
+        hidePanel(minPricePanel);
+      }
+    );
+
+    // สร้าง panel ราคาสูงสุด
+    renderRadioList(
+      maxPricePanel,
+      "maxPriceRadio",
+      maxRaw,
+      opts,
+      (v) => (v === "ไม่ระบุ") ? "ไม่ระบุ" : fmtMoney(v),
+      (raw, label) => {
+        maxPriceTmp.value = raw ? label : "";
+        hidePanel(maxPricePanel);
+      }
+    );
+  }
+
+  
+  function renderSizePanels(){
+    const minRaw = cleanNumberText(minSizeTmp.value);
+    const maxRaw = cleanNumberText(maxSizeTmp.value);
+
+
+    renderRadioList(
+      minSizePanel,
+      "minSizeRadio",
+      minRaw,
+      SIZE_OPTIONS,
+      (v) => (v === "ไม่ระบุ") ? "ไม่ระบุ" : `${v} ตร.ม.`,
+      (raw, label) => {
+        minSizeTmp.value = raw ? label : "";
+        hidePanel(minSizePanel);
+      }
+    );
+
+    renderRadioList(
+      maxSizePanel,
+      "maxSizeRadio",
+      maxRaw,
+      SIZE_OPTIONS,
+      (v) => (v === "ไม่ระบุ") ? "ไม่ระบุ" : `${v} ตร.ม.`,
+      (raw, label) => {
+        maxSizeTmp.value = raw ? label : "";
+        hidePanel(maxSizePanel);
+      }
+    );
+  }
+
+
+
+  // ======================
+  // ผูก event ให้ dropdown 1 ชุด
+  // ddEl = กล่อง dropdown หลัก
+  // panelEl = panel รายการที่เด้งลงมา
+  // inputEl = ช่อง input ใน dropdown
+  // closeOtherPanelsFn = ฟังก์ชันไว้ปิด panel ตัวอื่น
+  // ==========================
+
+  function bindDropdown(ddEl, panelEl, inputEl, closeOtherPanelsFn){
+    if(!ddEl || !panelEl || !inputEl) return;
+
+    const toggleBtn = ddEl.querySelector(".toggle");
+    if(!toggleBtn) return;
+
+
+    toggleBtn.addEventListener("click", (e) => {
+      e.preventDefault(); //preventDefault() กันพฤติกรรม default
+      e.stopPropagation(); //stopPropagation() กัน click ลอยออกไปข้างนอก
+      closeOtherPanelsFn?.();
+
+      // ถ้าเปิดอยู่แล้วให้ปิด ถ้ายังไม่เปิดให้เปิด
+      const isOpen = panelEl.style.display === "block";
+      if(isOpen) hidePanel(panelEl);
+      else showPanel(panelEl);
+    });
+
+    // ถ้าคลิ๊กให้เปิด panal ทันที เเละปิดจัวอื่น 
+    inputEl.addEventListener("focus", () => {
+      closeOtherPanelsFn?.();
+      showPanel(panelEl);
+    });
+
+    panelEl.addEventListener("click", (e) => e.stopPropagation());
+    ddEl.addEventListener("click", (e) => e.stopPropagation());
+  }
+
+  // ถ้าคลิกที่อื่นในหน้า ให้ปิด panel ทั้งหมด
+  function bindGlobalPanelClose(){
+    document.addEventListener("click", () => {
+      hidePanel(minPricePanel);
+      hidePanel(maxPricePanel);
+      hidePanel(minSizePanel);
+      hidePanel(maxSizePanel);
+    });
+  }
+
+  // =============================
+  // MULTI-SELECT MODALS
+  // จัดการ modal ที่เลือกได้หลายค่า เช่น ห้องนอน ห้องน้ำ ประเภทห้อง
+  // =============================
+  function getSelectedBeds(){ return parseCSV(bedroomsInput.value); }
+  function getSelectedBaths(){ return parseCSV(bathroomInput.value); }
+  function getSelectedRoomTypes(){ return parseCSV(roomTypesInput.value); }
+
+  // ใช้สร้างรายการ checkbox แบบหลายค่าในกล่อง boxEl
+  // options = รายการตัวเลือกทั้งหมด
+  // selectedList = รายการที่ถูกเลือกอยู่ตอนนี้
+  function renderMultiBoxTheme3(boxEl, options, selectedList){
+    boxEl.innerHTML = "";
+    const selected = new Set(selectedList); // แปลง selectedList เป็น Set เพื่อเช็กได้เร็วว่าค่าไหนถูกเลือกอยู่
+
+    // วนสร้างตัวเลือกทีละตัว
+    options.forEach((label) => {
+      const val = String(label).trim();
+      const checked = selected.has(val);
+
+      
+      const row = document.createElement("label");
+      row.className = "pick-row2" + (checked ? " active" : "");
+      row.innerHTML = `
+        <input class="form-check-input m-0" type="checkbox" ${checked ? "checked" : ""}>
+        <div class="fw-semibold">${escapeHtml(val)}</div>
+      `;
+
+      // เมื่อคลิกที่แถว ให้สลับสถานะ checkbox
+      row.addEventListener("click", (e) => {
+        e.preventDefault();
+        const cb = row.querySelector('input[type="checkbox"]');
+        cb.checked = !cb.checked;
+        row.classList.toggle("active", cb.checked);
+      });
+
+      // เอาแถวนี้ไปใส่ในกล่อง
+      boxEl.appendChild(row);
+    });
+  }
+
+  
+  function renderBedModal(){
+    renderMultiBoxTheme3(bedListBox, BED_OPTIONS, getSelectedBeds());
+  }
+
+  function renderBathModal(){
+    renderMultiBoxTheme3(bathListBox, BATH_OPTIONS, getSelectedBaths());
+  }
+
+  function renderRoomTypeModal(options){
+    roomTypeList.innerHTML = "";
+
+    // ค่าที่ถูกเลือกอยู่ตอนนี้
+    const selected = new Set(getSelectedRoomTypes());
+
+    if(!options.length){
+      roomTypeList.innerHTML = `<div class="text-muted">ยังไม่มีตัวเลือก</div>`;
+      return;
+    }
+
+    // วนสร้างตัวเลือกทีละตัว
+    options.forEach((t) => {
+      const val = String(t).trim();
+      const checked = selected.has(val);
+
+      const row = document.createElement("label");
+      row.className = "pick-row2" + (checked ? " active" : "");
+      row.innerHTML = `
+        <input class="form-check-input m-0" type="checkbox" ${checked ? "checked" : ""}>
+        <div class="fw-semibold">${escapeHtml(val)}</div>
+      `;
+
+      row.addEventListener("click", (e) => {
+        e.preventDefault();
+        const cb = row.querySelector('input[type="checkbox"]');
+        cb.checked = !cb.checked;
+        row.classList.toggle("active", cb.checked);
+      });
+
+      roomTypeList.appendChild(row);
+    });
+  }
+
+  // แปลงค่าตัวเลขให้เหมาะกับการแสดงผล
+  function toPlusLabelFromBucket(n){
+    const x = Number(n);
+    if (Number.isNaN(x)) return null;
+    if (x >= 3) return "3+"; // ถ้าเลขตั้งแต่ 3 ขึ้นไป ให้แสดงเป็น "3+"
+    return String(x);
+  }
+
+  async function loadFilterOptions(){
+    try{
+      const res = await fetch("/api/filters/options");
+      const data = await res.json().catch(() => ({}));
+
+      // เก็บตัวเลือกประเภทห้อง ที่ได้มาละ render
+      roomTypeOptions = data.room_types || [];
+      renderRoomTypeModal(roomTypeOptions);
+
+       // เอาค่าห้องนอน/ห้องน้ำที่ได้มาแปลงเป็นรูปแบบที่ใช้แสดง
+      const bedsRaw = (data.bedrooms || []).map(toPlusLabelFromBucket).filter(Boolean);
+      const bathsRaw = (data.bathrooms || []).map(toPlusLabelFromBucket).filter(Boolean);
+
+      // ลบค่าซ้ำ เรียงลำดับ และไม่เอา 0
+      BED_OPTIONS  = uniqSortPlus(bedsRaw).filter(v => v !== "0");
+      BATH_OPTIONS = uniqSortPlus(bathsRaw).filter(v => v !== "0");
+
+    }catch(e){
+      // ถ้าโหลดไม่สำเร็จ ให้ใช้ค่า default แทน
+      console.error(e);
+      roomTypeOptions = [];
+      BED_OPTIONS = ["1", "2", "3+"];
+      BATH_OPTIONS = ["1", "2", "3+"];
+    }
+  }
+
+  // =============================
+  // MODAL EVENTS + APPLY / CLEAR
+  // =============================
+
+  // ตอนเปิด modal ราคา
+  function bindModalShowEvents(){
+    document.getElementById("priceModal")?.addEventListener("show.bs.modal", () => {
+      // เอาค่าจริงที่เก็บไว้ใน hidden input มาแสดงใน input ชั่วคราวของ modal
+      minPriceTmp.value = minPriceInput.value ? fmtMoney(minPriceInput.value) : "";
+      maxPriceTmp.value = maxPriceInput.value ? fmtMoney(maxPriceInput.value) : "";
+      renderPricePanels();
+      hidePanel(minPricePanel);
+      hidePanel(maxPricePanel);
+    });
+
+    document.getElementById("sizeModal")?.addEventListener("show.bs.modal", () => {
+      minSizeTmp.value = minSizeInput.value ? `${minSizeInput.value} ตร.ม.` : "";
+      maxSizeTmp.value = maxSizeInput.value ? `${maxSizeInput.value} ตร.ม.` : "";
+      renderSizePanels();
+      hidePanel(minSizePanel);
+      hidePanel(maxSizePanel);
+    });
+
+    // ตอนเปิด modal 
+    document.getElementById("bedModal")?.addEventListener("show.bs.modal", renderBedModal);
+    document.getElementById("bathModal")?.addEventListener("show.bs.modal", renderBathModal);
+    document.getElementById("roomTypeModal")?.addEventListener("show.bs.modal", () => renderRoomTypeModal(roomTypeOptions));
+  }
+
+   // ปุ่มล้างของ modal ราคา
+  function bindApplyClearActions(){
+    priceClearBtn?.addEventListener("click", () => {
+      minPriceInput.value = "";
+      maxPriceInput.value = "";
+      minPriceTmp.value = "";
+      maxPriceTmp.value = "";
+      calcFilterCount();
+    });
+
+    // ปุ่มล้างของ modal ราคา
+    priceApplyBtn?.addEventListener("click", () => {
+      minPriceInput.value = cleanNumberText(minPriceTmp.value);
+      maxPriceInput.value = cleanNumberText(maxPriceTmp.value);
+      calcFilterCount();
+    });
+
+    sizeClearBtn?.addEventListener("click", () => {
+      minSizeInput.value = "";
+      maxSizeInput.value = "";
+      minSizeTmp.value = "";
+      maxSizeTmp.value = "";
+      calcFilterCount();
+    });
+
+    sizeApplyBtn?.addEventListener("click", () => {
+      minSizeInput.value = cleanNumberText(minSizeTmp.value);
+      maxSizeInput.value = cleanNumberText(maxSizeTmp.value);
+      calcFilterCount();
+    });
+
+    bedClearBtn?.addEventListener("click", () => {
+      bedroomsInput.value = "";
+      renderBedModal();
+      calcFilterCount();
+    });
+
+
+    bedApplyBtn?.addEventListener("click", () => {
+      // หา checkbox ที่ถูกติ๊กอยู่ทั้งหมดใน bedListBox
+      const checked = Array.from(bedListBox.querySelectorAll('input[type="checkbox"]'))
+        .filter(cb => cb.checked)
+        .map(cb => cb.closest(".pick-row2")?.querySelector(".fw-semibold")?.textContent?.trim())
+        .filter(Boolean);
+
+        // แปลง array เป็น csv แล้วเก็บลง hidden input
+      bedroomsInput.value = toCSV(checked);
+      calcFilterCount();
+    });
+
+    bathClearBtn?.addEventListener("click", () => {
+      bathroomInput.value = "";
+      renderBathModal();
+      calcFilterCount();
+    });
+
+    bathApplyBtn?.addEventListener("click", () => {
+      const checked = Array.from(bathListBox.querySelectorAll('input[type="checkbox"]'))
+        .filter(cb => cb.checked)
+        .map(cb => cb.closest(".pick-row2")?.querySelector(".fw-semibold")?.textContent?.trim())
+        .filter(Boolean);
+
+      bathroomInput.value = toCSV(checked);
+      calcFilterCount();
+    });
+
+    roomClearBtn?.addEventListener("click", () => {
+      roomTypesInput.value = "";
+      renderRoomTypeModal(roomTypeOptions);
+      calcFilterCount();
+    });
+
+    roomApplyBtn?.addEventListener("click", () => {
+      const checked = Array.from(roomTypeList.querySelectorAll('input[type="checkbox"]'))
+        .filter(cb => cb.checked)
+        .map(cb => cb.closest(".pick-row2")?.querySelector(".fw-semibold")?.textContent?.trim())
+        .filter(Boolean);
+
+      roomTypesInput.value = toCSV(checked);
+      calcFilterCount();
+    });
+  }
+
+  // =============================
+  // MAP
+  // =============================
+  // ทำให้แน่ใจว่าแผนที่ถูกสร้างแล้ว
+  // ถ้ายังไม่ถูกสร้าง -> สร้างใหม่
+  // ถ้าสร้างแล้ว -> ไม่ต้องสร้างซ้ำ
+  function ensureMap(){
+    const el = document.getElementById("listingsMap");
+    if(!el) return;
+    if(LMAP) return;
+
+    // สร้างแผนที่ Leaflet
+    LMAP = L.map("listingsMap", { scrollWheelZoom: false });
+    
+    // ใส่แผนที่พื้นฐานจาก OpenStreetMap
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(LMAP);
+
+  // สร้าง layer สำหรับเก็บ marker
+    LAYER = L.layerGroup().addTo(LMAP);
+    LMAP.setView([13.7563, 100.5018], 11);
+
+  // สั่งให้ Leaflet คำนวณขนาดใหม่หลัง render เสร็จ
+    setTimeout(() => {
+      try{ LMAP.invalidateSize(); }catch(e){}
+    }, 120);
+  }
+
+  // รวมค่าตัวกรองทั้งหมดเป็น query string
+  function buildMapQuery(){
+    const params = new URLSearchParams();
+
+    const q = (qInput?.value || "").trim();
+    const typ = (typeInput?.value || "all").trim();
+
+    if(q) params.set("q", q);
+    if(typ) params.set("type", typ);
+    if(minPriceInput?.value) params.set("min_price", minPriceInput.value);
+    if(maxPriceInput?.value) params.set("max_price", maxPriceInput.value);
+    if(minSizeInput?.value) params.set("min_size", minSizeInput.value);
+    if(maxSizeInput?.value) params.set("max_size", maxSizeInput.value);
+    if(bedroomsInput?.value) params.set("bedrooms", bedroomsInput.value);
+    if(bathroomInput?.value) params.set("bathroom", bathroomInput.value);
+    if(roomTypesInput?.value) params.set("room_types", roomTypesInput.value);
+
+    return params.toString();
+  }
+
+  // แปลงช่วงราคาให้เป็นข้อความที่อ่านง่าย
+  // ใช้แสดงใน popup ของ marker
+  function priceRangeText(minp, maxp){
+    const a = Number(minp);
+    const b = Number(maxp);
+    const okA = !Number.isNaN(a);
+    const okB = !Number.isNaN(b);
+
+    if(!okA && !okB) return "-";
+    if(okA && okB){
+      if(a === b) return `฿ ${a.toLocaleString("th-TH")}`;
+      return `฿ ${a.toLocaleString("th-TH")} - ${b.toLocaleString("th-TH")}`;
+    }
+
+    if(okA) return `เริ่ม ฿ ${a.toLocaleString("th-TH")}`;
+    return `ไม่เกิน ฿ ${b.toLocaleString("th-TH")}`;
+  }
+
+  // เอาข้อมูล points จาก backend มาปัก marker ลงบนแผนที่
+  function renderMapPoints(points){
+    ensureMap();
+    if(!LMAP || !LAYER) return;
+    LAYER.clearLayers();
+
+     // เก็บพิกัดทั้งหมดไว้ใช้ fitBounds ทีหลัง
+    const bounds = [];
+
+    // วนข้อมูลทีละจุด
+    (points || []).forEach(p => {
+      const lat = Number(p.lat);
+      const lng = Number(p.lng);
+      if(Number.isNaN(lat) || Number.isNaN(lng)) return;
+
+      // แปลงช่วงราคาให้อ่านง่าย
+      const rangeText = priceRangeText(p.min_price, p.max_price);
+
+      // จำนวนประกาศในโครงการนั้น
+      const countText = (p.listing_count != null)
+        ? Number(p.listing_count).toLocaleString("th-TH")
+        : "-";
+
+    // ลิงก์ไปหน้าประกาศ
+    // ถ้า backend ไม่ส่งมา จะ fallback ไป /listings?q=ชื่อโครงการ
+      const projectUrl = p.project_url || "";
+      const listingsUrl = p.listings_url || (`/listings?q=${encodeURIComponent(p.project_name || "")}`);
+
+      const popup = `
+        <div style="font-family:Prompt,sans-serif; min-width:240px;">
+          <div style="font-weight:800; font-size:14px;">${escapeHtml(p.project_name || "")}</div>
+          <div style="color:#6b7280; margin-top:2px;">
+            <i class="bi bi-geo-alt"></i> ${escapeHtml(p.district || "-")}
+          </div>
+          <div style="margin-top:8px; font-weight:800;">${rangeText}</div>
+          <div style="color:#6b7280; margin-top:4px;">พบประกาศ: ${countText} รายการ</div>
+          <div class="d-flex gap-2 mt-2">
+            ${projectUrl ? `
+              <a href="${projectUrl}" class="btn btn-sm btn-outline-dark" style="border-radius:12px;">ดูโครงการ</a>` : ``}
+            <a href="${listingsUrl}" class="btn btn-sm btn-outline-dark" style="border-radius:12px;">ดูประกาศ</a>
+          </div>
+        </div>
+      `;
+
+        // สร้าง marker แล้วผูก popup
+      const marker = L.marker([lat, lng]).bindPopup(popup);
+
+     
+      LAYER.addLayer(marker);
+
+     
+      bounds.push([lat, lng]);
+    });
+
+
+    if(bounds.length){
+      LMAP.fitBounds(bounds, { padding: [24, 24] });
+    }
+  }
+
+  // โหลดข้อมูลแผนที่ใหม่จาก backend ตามตัวกรองล่าสุด
+  async function refreshMap(){
+    ensureMap();
+    if(!LMAP) return;
+
+    // ถ้ามี request เก่าค้างอยู่ ให้ยกเลิกก่อน
+    if(mapAbort) mapAbort.abort();
+    
+    // สร้าง AbortController ใหม่สำหรับ request รอบนี้
+    mapAbort = new AbortController();
+
+    try{
+      const qs = buildMapQuery();
+      const res = await fetch(`/api/listings/map?${qs}`, { signal: mapAbort.signal });
+      const data = await res.json().catch(() => ({}));
+      renderMapPoints(data.points || []);
+    }catch(err){
+      if(err?.name !== "AbortError") console.error(err);
+    }
+  }
+  
+  // หน่วงเวลา refresh แผนที่
+  function scheduleMapRefresh(){
+    clearTimeout(mapRefreshTimer);
+    mapRefreshTimer = setTimeout(() => refreshMap(), 450);
+  }
+
+  // =============================
+  // INIT
+  // =============================
+  function init(){
+    showFlashToasts();
+    bindWishlistToggle();
+    bindPaginationActions();
+    bindAutocomplete();
+    bindTypeSegment();
+    bindGlobalPanelClose();
+    bindModalShowEvents();
+    bindApplyClearActions();
+
+    const t = getType();
+    if(t === "sale") setType("sale");
+    else if(t === "rent") setType("rent");
+    else setType("all");
+
+    bindDropdown(minPriceDD, minPricePanel, minPriceTmp, () => hidePanel(maxPricePanel));
+    bindDropdown(maxPriceDD, maxPricePanel, maxPriceTmp, () => hidePanel(minPricePanel));
+    bindDropdown(minSizeDD, minSizePanel, minSizeTmp, () => hidePanel(maxSizePanel));
+    bindDropdown(maxSizeDD, maxSizePanel, maxSizeTmp, () => hidePanel(minSizePanel));
+
+    loadFilterOptions().finally(() => {
+      calcFilterCount();
+      refreshMap();
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+</script>
+</html>
